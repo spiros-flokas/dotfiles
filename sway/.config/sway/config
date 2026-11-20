@@ -220,7 +220,9 @@ bindsym $mod+r mode "resize"
     bindsym --locked XF86MonBrightnessUp exec brightnessctl set 5%+
 
     # Special key to take a screenshot with grim
-    bindsym Print exec grim
+    bindsym Print exec grim -g "$(slurp)" - | wl-copy
+    bindsym Shift+Print exec grim -g "$(slurp)" ~/Pictures/screenshots/$(date +%F_%H-%M-%S).png
+
 
 #
 # Status Bar:
@@ -239,5 +241,8 @@ bar {
         inactive_workspace #32323200 #32323200 #5c5c5c
     }
 }
+
+exec mako
+seat seat0 xcursor_theme Adwaita 24
 
 include /etc/sway/config.d/*
