@@ -1,0 +1,10 @@
+vim.g.mapleader = " "
+local o = vim.opt
+o.number = true
+o.relativenumber = true
+o.ignorecase = true
+o.smartcase = true
+o.clipboard = "unnamedplus"
+o.expandtab = true
+o.shiftwidth = 2
+o.undofile = true
