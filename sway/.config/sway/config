@@ -209,11 +209,19 @@ bindsym $mod+r mode "resize"
     bindsym --locked XF86AudioMicMute exec wpctl set-source-mute \@DEFAULT_SOURCE@ toggle
 
     # Special keys to control media via playerctl
-    bindsym --locked XF86AudioPlay exec playerctl play-pause
+    bindsym --locked XF86AudioPlay exec plyerctl play-pause
     bindsym --locked XF86AudioPause exec playerctl play-pause
     bindsym --locked XF86AudioPrev exec playerctl previous
     bindsym --locked XF86AudioNext exec playerctl next
     bindsym --locked XF86AudioStop exec playerctl stop
+
+    # Special keys to control apps
+    bindsym XF86Tools exec sidra
+    bindsym XF86Mail exec firefox --new-window https://mail.proton.me/u/1/inbox
+    bindsym XF86HomePage exec firefox
+    bindsym XF86Explorer exec foot --app-id=files lf
+    bindsym XF86Calculator exec foot --app-id=calc qalc
+    for_window [app_id="calc"] floating enable;
 
     # Special keys to adjust brightness via brightnessctl
     bindsym --locked XF86MonBrightnessDown exec brightnessctl set 5%-

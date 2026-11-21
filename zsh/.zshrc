@@ -7,8 +7,8 @@ setopt SHARE_HISTORY HIST_IGNORE_DUPS
 autoload -Uz compinit && compinit
 PROMPT='%n@%m %~ %# '
 
-alias nativelist='pacman -Qqen > pkglist.txt'
-alias foreignlist='pacman -Qqem > aurlist.txt'
+alias nativelist='pacman -Qqen > ~/dotfiles/pkglist.txt'
+alias foreignlist='pacman -Qqem > ~/dotfiles/aurlist.txt'
 
 bindkey '^[[3~' delete-char
 bindkey '^[[H' beginning-of-line
