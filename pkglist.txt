@@ -1,6 +1,8 @@
 adwaita-cursors
 base
 base-devel
+dosfstools
+exfatprogs
 fd
 firefox
 foot
@@ -40,9 +42,11 @@ sway
 swaybg
 swayidle
 swayimg
+trash-cli
 ttf-dejavu
 ttf-jetbrains-mono
 ttf-liberation
+udisks2
 vulkan-radeon
 wireplumber
 wl-clipboard

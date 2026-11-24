@@ -9,6 +9,7 @@ PROMPT='%n@%m %~ %# '
 
 alias nativelist='pacman -Qqen > ~/dotfiles/pkglist.txt'
 alias foreignlist='pacman -Qqem > ~/dotfiles/aurlist.txt'
+alias restic-root='sudo restic -r /mnt/wd/restic-repo --password-file /root/restic-password'
 
 bindkey '^[[3~' delete-char
 bindkey '^[[H' beginning-of-line
