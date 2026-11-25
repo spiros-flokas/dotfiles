@@ -148,7 +148,7 @@ do
     riverctl map -repeat $mode None XF86AudioStop spawn 'playerctl stop'
 
     # apps (Fn keys)
-    riverctl map normal None XF86Tools spawn sidra
+    riverctl map normal None XF86Tools spawn spotify-launcher
     riverctl map normal None XF86Mail spawn 'firefox --new-window https://mail.proton.me/u/1/inbox'
     riverctl map normal None XF86HomePage spawn firefox
     riverctl map normal None XF86Explorer spawn 'foot --app-id=files lf'
@@ -187,6 +187,7 @@ riverctl default-layout rivertile
 rivertile -view-padding 6 -outer-padding 6 &
 
 # autostart
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=river
 riverctl spawn mako
 riverctl spawn "$HOME/.local/bin/random-wallpaper"
 riverctl spawn "playerctld daemon"
