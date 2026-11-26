@@ -32,9 +32,12 @@ pipewire-alsa
 pipewire-pulse
 playerctl
 restic
+river-classic
 rsync
 sidra
 slurp
+smartmontools
+spotify-launcher
 steam
 stow
 sudo
@@ -48,8 +51,11 @@ ttf-jetbrains-mono
 ttf-liberation
 udisks2
 vulkan-radeon
+waybar
 wireplumber
 wl-clipboard
+wlopm
+wlr-randr
 xorg-xwayland
 zram-generator
 zsh
