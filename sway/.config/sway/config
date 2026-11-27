@@ -217,7 +217,7 @@ bindsym $mod+r mode "resize"
     bindsym --locked XF86AudioStop exec playerctl stop
 
     # Special keys to control apps
-    bindsym XF86Tools exec sidra
+    bindsym XF86Tools exec sidra --disable-gpu
     bindsym XF86Mail exec firefox --new-window https://mail.proton.me/u/1/inbox
     bindsym XF86HomePage exec firefox
     bindsym XF86Explorer exec foot --app-id=files lf
