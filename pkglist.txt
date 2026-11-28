@@ -3,6 +3,7 @@ base
 base-devel
 dosfstools
 exfatprogs
+fastfetch
 fd
 firefox
 foot
@@ -15,6 +16,7 @@ intel-ucode
 lf
 libnotify
 libqalculate
+links
 linux
 linux-firmware
 linux-lts
@@ -56,6 +58,8 @@ wireplumber
 wl-clipboard
 wlopm
 wlr-randr
+wmenu
+xorg-xlsclients
 xorg-xwayland
 zram-generator
 zsh
