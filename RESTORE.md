@@ -1,6 +1,6 @@
 # Επαναφορά συστήματος σε νέα εγκατάσταση
 
-Κατάσταση: P (proposed, 2026-11-28). Δεν έχει δοκιμαστεί ως ολόκληρη διαδικασία. Δοκιμασμένο (T) μόνο η επαναφορά δεδομένων του /home (βλ. Δοκιμή Α).
+Κατάσταση: P (proposed, 2026-11-28). Δεν έχει δοκιμαστεί ως ολόκληρη διαδικασία. Δοκιμασμένα (T): η επαναφορά δεδομένων του /home (Δοκιμή Α) και σε VM τα βήματα 1, 4, 7, 8, με τους περιορισμούς της Δοκιμής Β.
 Στόχος: το σημερινό σύστημα σε νέο ή καθαρό δίσκο. Αποφάσεις και σκεπτικό: DECISIONS.md.
 
 ## Προϋποθέσεις (εκτός υπολογιστή)
@@ -17,13 +17,101 @@
 - Commit, push και ένα νέο backup.
 
 ## 1. Βασική εγκατάσταση (από το ISO)
-Με τον WD αποσυνδεδεμένο. Πριν από partition ή format: `lsblk -f`. Τα βήματα σβήνουν οριστικά τον δίσκο που θα επιλέξεις.
-- UEFI, GPT: ESP FAT32 1 GiB στο /boot (fmask=0077,dmask=0077), ext4 στο / με τον υπόλοιπο χώρο.
-- pacstrap: base linux linux-lts linux-firmware intel-ucode sudo neovim git man-db man-pages pacman-contrib restic
-- genfstab, timezone Europe/Athens, locale en_US.UTF-8 και el_GR.UTF-8, KEYMAP=us, hostname (ίδιο με πριν).
-- Root password, systemd-boot, δίκτυο (systemd-networkd με DHCP σε Name=en*, systemd-resolved).
-- Χρήστης: `useradd -m -u 1000 -G wheel -s /bin/bash spiros`, `passwd spiros`, sudo για %wheel.
-- Reboot, login ως root. Όχι ακόμα login ως spiros.
+Κατάσταση: T σε VM (2026-11-28, αναφορά χρήστη). Αδοκίμαστο σε πραγματικό hardware.
+Με τον WD αποσυνδεδεμένο. Στις εντολές: /dev/sdX ο νέος δίσκος, sdX1 και sdX2 τα partitions (στο VM: vda, vda1, vda2).
+
+Έλεγχος δίσκου (μέγεθος, μοντέλο, mountpoints). Αν υπάρχει αμφιβολία, σταμάτα:
+
+    lsblk -o NAME,SIZE,TYPE,MODEL,FSTYPE,MOUNTPOINTS
+
+ΚΑΤΑΣΤΡΟΦΙΚΟ: σβήνουν τον πίνακα partitions και τα filesystems του /dev/sdX.
+
+    parted --script /dev/sdX mklabel gpt mkpart ESP fat32 1MiB 1025MiB set 1 esp on mkpart root ext4 1025MiB 100%
+    mkfs.fat -F 32 /dev/sdX1
+    mkfs.ext4 /dev/sdX2
+
+Mount και βάση (genfstab μόνο μία φορά):
+
+    mount /dev/sdX2 /mnt
+    mount --mkdir -o fmask=0077,dmask=0077 /dev/sdX1 /mnt/boot
+    pacstrap -K /mnt base linux linux-lts linux-firmware intel-ucode sudo neovim git man-db man-pages pacman-contrib restic
+    genfstab -U /mnt >> /mnt/etc/fstab
+    cat /mnt/etc/fstab            # / και /boot, με fmask=0077,dmask=0077 στο /boot
+    arch-chroot /mnt
+
+Μέσα στο chroot:
+
+    ln -sf /usr/share/zoneinfo/Europe/Athens /etc/localtime
+    hwclock --systohc
+    sed -i -E 's/^#(en_US.UTF-8 UTF-8|el_GR.UTF-8 UTF-8)/\1/' /etc/locale.gen
+    locale-gen
+    echo 'LANG=en_US.UTF-8' > /etc/locale.conf
+    echo 'KEYMAP=us' > /etc/vconsole.conf
+    echo 'arch' > /etc/hostname
+    passwd
+    useradd -m -u 1000 -G wheel -s /bin/bash spiros
+    passwd spiros
+    passwd -S spiros               # δεύτερο πεδίο P. Στη δοκιμή VM ο χρήστης έμεινε χωρίς κωδικό
+    echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/10-wheel
+    chmod 440 /etc/sudoers.d/10-wheel
+    visudo -c
+    id spiros
+
+Αρχείο /etc/systemd/network/20-wired.network:
+
+    [Match]
+    Name=en*
+
+    [Network]
+    DHCP=yes
+
+    systemctl enable systemd-networkd systemd-resolved systemd-timesyncd
+    exit
+
+Εκτός chroot:
+
+    ln -sf ../run/systemd/resolve/stub-resolv.conf /mnt/etc/resolv.conf
+    arch-chroot /mnt bootctl install
+    arch-chroot /mnt mkinitcpio -P
+
+Boot entries. Το περιεχόμενο είναι εδώ, ώστε το πρώτο boot να μην εξαρτάται από το backup (αντίγραφο του dotfiles/system/boot/, 2026-11-28). Αν αλλάξουν τα αρχεία, ενημερώνεται και αυτή η ενότητα.
+
+/mnt/boot/loader/loader.conf (αντικαθιστά το υπάρχον):
+
+    default arch.conf
+    timeout 0
+    editor no
+
+/mnt/boot/loader/entries/arch.conf:
+
+    title Arch Linux
+    linux /vmlinuz-linux
+    initrd /initramfs-linux.img
+    options root=UUID=NEW_UUID rw
+
+/mnt/boot/loader/entries/arch-lts.conf:
+
+    title Arch Linux (LTS)
+    linux /vmlinuz-linux-lts
+    initrd /initramfs-linux-lts.img
+    options root=UUID=NEW_UUID rw
+
+Αντικατάσταση του NEW_UUID και έλεγχος:
+
+    NEW=$(findmnt -no UUID /mnt); echo "$NEW"      # όχι κενό
+    sed -i "s/NEW_UUID/$NEW/" /mnt/boot/loader/entries/arch*.conf
+    grep -H options /mnt/boot/loader/entries/arch*.conf
+    arch-chroot /mnt bootctl list
+    umount -R /mnt
+    reboot
+
+Login ως root (όχι ακόμα ως spiros) και έλεγχοι:
+
+    findmnt /
+    findmnt /boot
+    cat /proc/cmdline
+    systemctl --failed
+    ping -c 3 archlinux.org
 
 ## 2. Σύνδεση του WD
     lsblk -f                      # βρες το partition με label WD
@@ -46,6 +134,7 @@
 Δεν χρειάζεται git clone ούτε stow: τα dotfiles και τα symlinks περιλαμβάνονται στο /home.
 
 ## 4. Πακέτα από repos
+Ερωτήσεις providers: για jack στη δοκιμή VM επιλέχθηκε το default. Για 32-bit Vulkan: lib32-vulkan-radeon.
 - Σύγκρινε: `diff /etc/pacman.conf /root/restore-etc/pacman.conf`. Πέρασε με το χέρι Color, ParallelDownloads και [multilib]. Όχι ακόμα το [wimpysworld].
 - `pacman -Syu`
 - Το sidra εξαιρείται, γιατί χωρίς το repo του η εντολή αποτυγχάνει ολόκληρη:
@@ -71,7 +160,7 @@
 
 - Από /home/spiros/dotfiles/system/: restic-backup στο /usr/local/bin (755), το .service και το .timer στο /etc/systemd/system.
 - /root/restic-password από τον password manager (chmod 600).
-- Boot: από system/boot/ το loader.conf στο /boot/loader/ και τα arch.conf, arch-lts.conf στο /boot/loader/entries/. Πριν από το reboot βάλε το UUID του ΝΕΟΥ root (`findmnt -no UUID /`) και έλεγξε με `bootctl list`. Λόγω timeout 0, κράτα το ISO πρόχειρο.
+- Boot: έγινε στο βήμα 1. Λόγω timeout 0, κράτα το ISO πρόχειρο.
 
 ## 7. Υπηρεσίες
     systemctl enable systemd-networkd systemd-resolved systemd-timesyncd fstrim.timer paccache.timer
@@ -129,4 +218,29 @@
 
 Β. Βήματα 1, 4, 7, 8 σε VM με UEFI, με αντίγραφο μόνο των dotfiles. Χωρίς πρόσβαση του VM στον WD.
 
-Το Α και το Β μαζί δεν ισοδυναμούν με πλήρη δοκιμή: δεν καλύπτουν το πραγματικό hardware, το boot και τα βήματα 5, 6, 10 στην πράξη.
+Στήσιμο: πακέτα qemu-base qemu-ui-gtk edk2-ovmf (προσωρινά, μην ξαναγράψεις το pkglist.txt όσο υπάρχουν). Δίσκος 30G και OVMF_VARS στο ~/.cache/vm (εκτός backup).
+
+    qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4G \
+      -drive if=pflash,format=raw,readonly=on,file=/usr/share/edk2/x64/OVMF_CODE.4m.fd \
+      -drive if=pflash,format=raw,file=OVMF_VARS.4m.fd \
+      -drive file=test.qcow2,format=qcow2,if=virtio \
+      -cdrom archlinux-*x86_64.iso \
+      -nic user,model=virtio-net-pci \
+      -virtfs local,path=$HOME/dotfiles,mount_tag=dotfiles,security_model=none,readonly=on \
+      -vga std -display gtk
+
+Μετά την εγκατάσταση χωρίς τη γραμμή -cdrom. Dotfiles μέσα στο VM (όχι κάτω από το /mnt):
+
+    mkdir -p /run/dot && mount -t 9p -o trans=virtio,ro dotfiles /run/dot
+
+Στο dwl το παράθυρο θέλει monocle (DWL.md).
+
+Αποτελέσματα βημάτων 4, 7, 8 (T, 2026-11-28, αναφορά χρήστη):
+- 4: multilib, pacman -Syu και η λίστα χωρίς sidra. Δεν έλειπε κανένα πακέτο, shell zsh, 22G ελεύθερα στον δίσκο των 30G.
+- 7: κανένα failed unit, system και user units enabled, δίκτυο.
+- 8: μόνο brave-origin-bin, όλα ΟΚ.
+- Δεν δοκιμάστηκαν: packettracer, σύγκριση με /root/restore-etc, εκκίνηση desktop, εφαρμογών και ήχου.
+
+Αποτέλεσμα βήματος 1 (T, 2026-11-28): boot από τον εικονικό δίσκο με τα entries αντιγραμμένα από τα dotfiles και νέο UUID (η πληκτρολόγησή τους από τον οδηγό, με το NEW_UUID, δεν δοκιμάστηκε), σωστά mounts και cmdline, κανένα failed unit, δίκτυο.
+
+Το Α και το Β μαζί δεν ισοδυναμούν με πλήρη δοκιμή: δεν καλύπτουν το πραγματικό hardware και boot, ούτε τα βήματα 2, 3 (από live σύστημα με το /home στη θέση του), 5, 6, 9 και 10.
