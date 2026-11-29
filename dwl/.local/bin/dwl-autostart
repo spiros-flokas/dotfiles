@@ -3,4 +3,4 @@ dbus-update-activation-environment --systemd WAYLAND_DISPLAY DISPLAY XDG_CURRENT
 mako &
 "$HOME/.local/bin/random-wallpaper" &
 playerctld daemon
-swayidle -w timeout 600 'wlopm --off DP-2' resume 'wlopm --on DP-2' &
+swayidle -w timeout 600 'wlopm --off DP-1' resume 'wlopm --on DP-1' &

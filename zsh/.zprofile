@@ -1,3 +1,3 @@
 if [ -z "$WAYLAND_DISPLAY" ] && [ "$XDG_VTNR" = 1 ]; then
-	exec sway
+	exec "$HOME/.local/bin/start-dwl"
 fi
