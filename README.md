@@ -3,7 +3,7 @@
 Arch Linux στον z77 με dwl. Επαναφορά σε καθαρό δίσκο: RESTORE.md.
 
 ## Περιεχόμενα
-- Stow packages: brave dwl foot mako nvim zsh matugen
+- Stow packages: brave dwl foot mako nvim zsh matugen fuzzel
 - pkglist.txt: πακέτα από τα επίσημα repos (alias: nativelist)
 - aurlist.txt: πακέτα από το AUR (alias: foreignlist)
 - system/: αντίγραφα ρυθμίσεων του /etc και του /boot (όχι stow package)
