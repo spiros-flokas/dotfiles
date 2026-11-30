@@ -1,0 +1,5 @@
+[config]
+
+[templates.dwl]
+input_path = '~/.config/matugen/templates/dwl-colors'
+output_path = '~/.cache/dwl/colors'

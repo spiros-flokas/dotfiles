@@ -1,4 +1,15 @@
 #!/bin/sh
 export XDG_CURRENT_DESKTOP=dwl
 export XCURSOR_THEME=Adwaita XCURSOR_SIZE=24
+
+# Pick the wallpaper before dwl starts, so its colors are ready at startup.
+WALLPAPER=$("$HOME/.local/bin/random-wallpaper")
+export WALLPAPER
+
+# Remove old colors so a failure falls back to the config.h defaults.
+mkdir -p "$HOME/.cache/dwl"
+rm -f "$HOME/.cache/dwl/colors"
+[ -n "$WALLPAPER" ] && matugen image "$WALLPAPER" -m dark --source-color-index 0 \
+	</dev/null >"$HOME/.cache/dwl/matugen.log" 2>&1
+
 "$HOME/.local/bin/status.sh" | /usr/local/bin/dwl -s "$HOME/.local/bin/dwl-autostart" 2> "$HOME/dwl.log"

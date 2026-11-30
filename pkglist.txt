@@ -28,6 +28,7 @@ linux-lts
 mako
 man-db
 man-pages
+matugen
 mesa
 mpv
 ncdu
