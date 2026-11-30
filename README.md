@@ -1,12 +1,38 @@
 # dotfiles
 
-Stow packages: sway zsh foot mako nvim dwl river waybar
+Arch Linux στον z77 με dwl. Επαναφορά σε καθαρό δίσκο: RESTORE.md.
 
-Restore: see RESTORE.md.
+## Περιεχόμενα
+- Stow packages: brave dwl foot mako nvim zsh
+- pkglist.txt: πακέτα από τα επίσημα repos (alias: nativelist)
+- aurlist.txt: πακέτα από το AUR (alias: foreignlist)
+- system/: αντίγραφα ρυθμίσεων του /etc και του /boot (όχι stow package)
 
-Notes:
-Backup (restic), files in system/ (not a stow package):
-- restic-backup -> /usr/local/bin (chmod 755)
-- restic-backup.service, restic-backup.timer -> /etc/systemd/system
-- sudo systemctl daemon-reload && sudo systemctl enable --now restic-backup.timer
-- Prerequisites: the restic package, an fstab entry for /mnt/wd (see DECISIONS.md in the project), /root/restic-password (the password from the password manager, chmod 600).
+## dwl
+Ξεχωριστό repo (spiros-flokas/dwl), branch spiros, τοπικά στο ~/src/dwl.
+
+Μετά από αλλαγή στο config.def.h:
+
+    cp config.def.h config.h && make && sudo make install
+
+Upstream: https://codeberg.org/dwl/dwl
+
+## AUR
+Χωρίς helper: το pacman -Syu δεν τα ενημερώνει. Για καθένα, στο ~/aur/<πακέτο>:
+
+    git fetch
+    git log -p HEAD..@{u}     # διάβασε τις αλλαγές
+    git merge --ff-only
+    makepkg -si
+
+Το Brave είναι browser: έλεγχος τακτικά.
+
+## Brave
+brave/.config/brave-origin-flags.conf: --ozone-platform=x11 (XWayland), workaround
+για crash του GPU process (SIGILL). Ελέγχθηκε ότι χρειάζεται ακόμα στις 2026-11-30.
+Μετά από update του Brave ή της Mesa: αφαίρεση της γραμμής, δοκιμή και
+coredumpctl list. Αν δεν βγάζει crash, το flag φεύγει.
+
+## Τι δεν υπάρχει εδώ
+Προσωπικά αρχεία, wallpapers (~/Pictures/Wallpapers), προφίλ browsers και Steam.
+Τα dotfiles δεν είναι backup δεδομένων.
