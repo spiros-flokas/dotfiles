@@ -1,1 +1,2 @@
 default-timeout=5000
+include=~/.cache/dwl/mako-colors

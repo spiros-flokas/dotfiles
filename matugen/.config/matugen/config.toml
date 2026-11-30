@@ -3,3 +3,12 @@
 [templates.dwl]
 input_path = '~/.config/matugen/templates/dwl-colors'
 output_path = '~/.cache/dwl/colors'
+
+[templates.mako]
+input_path = '~/.config/matugen/templates/mako-colors'
+output_path = '~/.cache/dwl/mako-colors'
+
+[templates.fuzzel]
+input_path = '~/.config/matugen/templates/fuzzel-colors.ini'
+output_path = '~/.cache/dwl/fuzzel-colors.ini'
+
