@@ -13,7 +13,6 @@ fzf
 git
 grim
 intel-ucode
-lf
 libnotify
 libqalculate
 links
