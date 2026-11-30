@@ -3,7 +3,7 @@
 Κατάσταση: proposed. Βασίζεται στην εγκατάσταση της 2026-11-30, αλλά δεν έχει
 δοκιμαστεί ως ενιαία διαδικασία όπως είναι γραμμένη εδώ.
 
-Το repo είναι ιδιωτικό: έχε τον οδηγό ανοιχτό σε άλλη συσκευή.
+Έχε τον οδηγό ανοιχτό σε άλλη συσκευή.
 
 ## 1. Από το Arch ISO (UEFI, ενσύρματο δίκτυο)
 
@@ -102,8 +102,8 @@
 
     mkdir -p ~/.config ~/.local/bin ~/Pictures/Wallpapers ~/Pictures/screenshots
     cd ~/dotfiles
-    stow -n -v brave dwl foot mako nvim zsh     # δοκιμή, χωρίς αλλαγές
-    stow brave dwl foot mako nvim zsh
+    stow -n -v brave dwl foot mako nvim zsh matugen     # δοκιμή, χωρίς αλλαγές
+    stow brave dwl foot mako nvim zsh matugen
 
 Αν το stow αναφέρει conflict, μετονόμασε το υπάρχον αρχείο και ξαναδοκίμασε.
 Αντίγραψε εικόνες στο ~/Pictures/Wallpapers. Μετά:
