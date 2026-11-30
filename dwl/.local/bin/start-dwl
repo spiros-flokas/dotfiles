@@ -1,4 +1,4 @@
 #!/bin/sh
 export XDG_CURRENT_DESKTOP=dwl
 export XCURSOR_THEME=Adwaita XCURSOR_SIZE=24
-"$HOME/.local/bin/status.sh" | "$HOME/.local/bin/dwl" -s "$HOME/.local/bin/dwl-autostart" 2> "$HOME/dwl.log"
+"$HOME/.local/bin/status.sh" | /usr/local/bin/dwl -s "$HOME/.local/bin/dwl-autostart" 2> "$HOME/dwl.log"
