@@ -1,9 +1,0 @@
-#!/bin/sh
-set -eu
-export RESTIC_REPOSITORY=/mnt/wd/restic-repo
-export RESTIC_PASSWORD_FILE=/root/restic-password
-restic backup /home/spiros /etc \
---exclude /home/spiros/.cache \
---exclude /home/spiros/.local/share/Steam \
---exclude-caches
-restic forget --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
