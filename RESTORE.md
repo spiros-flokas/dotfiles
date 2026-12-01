@@ -102,8 +102,8 @@
 
     mkdir -p ~/.config ~/.local/bin ~/Pictures/Wallpapers ~/Pictures/screenshots
     cd ~/dotfiles
-    stow -n -v brave dwl foot mako nvim zsh matugen fuzzel     # δοκιμή, χωρίς αλλαγές
-    stow brave dwl foot mako nvim zsh matugen fuzzel
+    stow -n -v brave dwl foot mako nvim zsh matugen fuzzel portal    # δοκιμή, χωρίς αλλαγές
+    stow brave dwl foot mako nvim zsh matugen fuzzel portal
 
 Αν το stow αναφέρει conflict, μετονόμασε το υπάρχον αρχείο και ξαναδοκίμασε.
 Αντίγραψε εικόνες στο ~/Pictures/Wallpapers. Μετά:
