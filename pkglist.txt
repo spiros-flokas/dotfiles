@@ -1,7 +1,9 @@
 adwaita-cursors
 base
 base-devel
+btop
 dosfstools
+duf
 exfatprogs
 fastfetch
 fcft
@@ -19,6 +21,8 @@ lib32-vulkan-radeon
 libinput
 libnotify
 libqalculate
+libreoffice-fresh
+libva-utils
 libxcb
 libxkbcommon
 links
@@ -61,11 +65,13 @@ vulkan-radeon
 wayland
 wayland-protocols
 wireplumber
+wireshark-qt
 wl-clipboard
 wlopm
 wlr-randr
 wlroots0.20
 xcb-util-wm
+xorg-xlsclients
 xorg-xwayland
 yazi
 zram-generator
