@@ -1,4 +1,6 @@
 export EDITOR=nvim
+typeset -U path
+path=("$HOME/.local/bin" $path)
 
 HISTFILE=~/.zsh_history
 HISTSIZE=10000
