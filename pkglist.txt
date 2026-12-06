@@ -9,7 +9,9 @@ fastfetch
 fcft
 fd
 firefox
+flatpak
 foot
+freeorion
 fuse2
 fuzzel
 fzf
@@ -37,6 +39,7 @@ mesa
 mpv
 ncdu
 neovim
+openrgb
 openssh
 pacman-contrib
 pipewire
