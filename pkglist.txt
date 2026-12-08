@@ -39,6 +39,7 @@ mesa
 mpv
 ncdu
 neovim
+noto-fonts-emoji
 openrgb
 openssh
 pacman-contrib
