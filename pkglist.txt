@@ -42,6 +42,7 @@ neovim
 noto-fonts-emoji
 openrgb
 openssh
+otf-ipafont
 pacman-contrib
 pipewire
 pipewire-alsa
@@ -65,6 +66,7 @@ ttf-jetbrains-mono
 ttf-liberation
 ttf-nerd-fonts-symbols-mono
 udisks2
+unzip
 vulkan-radeon
 wayland
 wayland-protocols
