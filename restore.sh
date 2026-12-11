@@ -12,7 +12,7 @@ log() { printf '\n==> %s\n' "$*"; }
 stage_packages() {
 log "pacman.conf: Color, multilib"
 sudo sed -i -E 's/^#(Color)$/\1/' /etc/pacman.conf
-sudo sed -i -E '/^#\[Multilib\]$/{s/^#//;n;s/^#//}' /etc/pacman.conf
+sudo sed -i -E '/^#\[multilib\]$/{s/^#//;n;s/^#//}' /etc/pacman.conf
 log "System upgrade"
 sudo pacman -Syu
 log "Packages from pkglist.txt"
