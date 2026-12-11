@@ -102,14 +102,6 @@ lib32-vulkan-radeon. Αν το stow αναφέρει conflict, μετονόμα�
 ανοίγει μόνο για ανάγνωση και δεν αντικαθίσταται κανένα υπάρχον αρχείο. Φέρνει
 Documents, Pictures (και τα wallpapers), pt, .ssh, src, Downloads.
 
-## 7. Firefox και shell
-
-Άνοιξε το Firefox μία φορά, κλείσ' το (δημιουργεί το προφίλ), και μετά:
-
-    ./restore.sh firefox
-    ./restore.sh shell
-    reboot
-
 ## 8. Έλεγχοι (login στο tty1, ξεκινά το dwl)
 
     ~/dotfiles/check-drift.sh
