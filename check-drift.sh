@@ -21,18 +21,18 @@ fi
 
 # stdin: live list. $1: title, $2: recorded file
 compare_lists() {
-  local live extra missing
+  local live extra missing info=${3:-}
   section "$1"
   if [ ! -f "$2" ]; then drift=1; echo "no $2"; return; fi
   live=$(sort -u)
   extra=$(comm -23 <(printf '%s\n' "$live") <(sort -u "$2"))
   missing=$(comm -13 <(printf '%s\n' "$live") <(sort -u "$2"))
   if [ -n "$extra" ]; then drift=1; echo "live, not in $2:"; sed 's/^/ /' <<<"$extra"; fi
-  if [ -n "$missing" ]; then drift=1; echo "in $2, not live:"; sed 's/^/ /' <<<"$missing"; fi
+  if [ -n "$missing" ]; then [ -n "$info" ] || drift=1; echo "in $2, not live:"; sed 's/^/ /' <<<"$missing"; fi
 }
 
 compare_lists "Native packages" pkglist.txt < <(pacman -Qqen)
-compare_lists "AUR packages" aurlist.txt < <(pacman -Qqem)
+compare_lists "AUR packages" aurlist.txt info < <(pacman -Qqem)
 compare_lists "Enabled system units" state/enabled-system.txt < <(enabled_system)
 compare_lists "Enabled user units" state/enabled-user.txt < <(enabled_user)
 
