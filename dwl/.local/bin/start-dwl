@@ -6,10 +6,16 @@ export XCURSOR_THEME=Adwaita XCURSOR_SIZE=24
 WALLPAPER=$("$HOME/.local/bin/random-wallpaper")
 export WALLPAPER
 
-# Remove old colors so a failure falls back to the config.h defaults.
+# Remove old colors so a failure falls back to the defaults.
 mkdir -p "$HOME/.cache/dwl"
-rm -f "$HOME/.cache/dwl/colors"
+rm -f "$HOME/.cache/dwl/colors" "$HOME/.cache/dwl/mako-colors" "$HOME/.cache/dwl/fuzzel-colors.ini"
 [ -n "$WALLPAPER" ] && matugen image "$WALLPAPER" -m dark --source-color-index 0 \
-	</dev/null >"$HOME/.cache/dwl/matugen.log" 2>&1
+    </dev/null >"$HOME/.cache/dwl/matugen.log" 2>&1
+
+# mako and fuzzel include these files, so they must exist. Empty means defaults.
+# Not for "colors": dwl must not read an empty file.
+for f in mako-colors fuzzel-colors.ini; do
+    [ -e "$HOME/.cache/dwl/$f" ] || : > "$HOME/.cache/dwl/$f"
+done
 
 "$HOME/.local/bin/status.sh" | /usr/local/bin/dwl -s "$HOME/.local/bin/dwl-autostart" 2> "$HOME/dwl.log"
