@@ -1,0 +1,16 @@
+fstrim.timer
+getty@.service
+paccache.timer
+remote-fs.target
+systemd-networkd-resolve-hook.socket
+systemd-networkd.service
+systemd-networkd.socket
+systemd-networkd-varlink-metrics.socket
+systemd-networkd-varlink.socket
+systemd-networkd-wait-online.service
+systemd-network-generator.service
+systemd-resolved-monitor.socket
+systemd-resolved.service
+systemd-resolved-varlink.socket
+systemd-timesyncd.service
+systemd-userdbd.socket
