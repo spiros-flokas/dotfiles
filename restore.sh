@@ -1,13 +1,20 @@
 #!/usr/bin/env bash
 # Restore the post-install layer of this system from the dotfiles repo.
 # Run as the normal user (not root) after the base install and first login.
-#   ./restore.sh <stage>...      stages: packages system
+#   ./restore.sh <stage>...      stages: packages system dwl dotfiles firefox shell
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
+repo=$PWD
 
 log() { printf '\n==> %s\n' "$*"; }
 
 [ "$(id -u)" -ne 0 ] || { echo "run as a normal user, not root" >&2; exit 1; }
+
+# Stow packages = top-level directories that are not packages excluded here.
+stow_packages() {
+    find . -mindepth 1 -maxdepth 1 -type d ! -name '.*' \
+        ! -name system ! -name state ! -name firefox -printf '%f\n' | sort
+}
 
 stage_packages() {
     log "pacman.conf: Color, multilib"
@@ -60,7 +67,55 @@ stage_system() {
     done < state/enabled-system.txt
 }
 
-[ $# -gt 0 ] || { echo "usage: $0 <stage>... (stages: packages system)" >&2; exit 2; }
+stage_dwl() {
+    local src=$HOME/src/dwl
+    log "dwl: clone, build, install"
+    mkdir -p "$HOME/src"
+    [ -d "$src" ] || git clone https://github.com/spiros-flokas/dwl "$src"
+    git -C "$src" switch spiros
+    git -C "$src" remote get-url upstream >/dev/null 2>&1 \
+        || git -C "$src" remote add upstream https://codeberg.org/dwl/dwl
+    [ -f "$src/config.h" ] || cp "$src/config.def.h" "$src/config.h"
+    make -C "$src" clean
+    make -C "$src"
+    sudo make -C "$src" install
+    if ldd /usr/local/bin/dwl | grep 'not found'; then
+        echo "dwl is missing libraries" >&2
+        exit 1
+    fi
+}
+
+stage_dotfiles() {
+    local pkgs
+    log "Directories (pre-created so that stow links files, not whole directories)"
+    mkdir -p ~/.config ~/.local/bin ~/Pictures/Wallpapers ~/Pictures/screenshots
+    pkgs=$(stow_packages)
+    log "Stow (dry run)"
+    stow -d "$repo" -t "$HOME" -n -v $pkgs
+    log "Stow"
+    stow -d "$repo" -t "$HOME" $pkgs
+}
+
+stage_firefox() {
+    local src profile
+    log "Firefox user.js"
+    src=$(find "$repo/firefox" -name user.js | head -n1)
+    profile=$(find "$HOME/.config/mozilla/firefox" -maxdepth 1 -name '*.default-release' 2>/dev/null | head -n1)
+    if [ -z "$profile" ]; then
+        echo "No Firefox profile yet: start Firefox once, close it, then run: $0 firefox" >&2
+        exit 1
+    fi
+    ln -sf "$src" "$profile/user.js"
+    echo "linked $profile/user.js"
+}
+
+stage_shell() {
+    log "Login shell: zsh"
+    sudo chsh -s /usr/bin/zsh "$USER"
+    echo "Done. Reboot, then log in on tty1."
+}
+
+[ $# -gt 0 ] || { echo "usage: $0 <stage>... (stages: packages system dwl dotfiles firefox shell)" >&2; exit 2; }
 for s in "$@"; do
     declare -F "stage_$s" >/dev/null || { echo "unknown stage: $s" >&2; exit 2; }
     "stage_$s"
