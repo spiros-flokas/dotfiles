@@ -49,6 +49,7 @@ pipewire-alsa
 pipewire-pulse
 pixman
 playerctl
+restic
 rsync
 slurp
 smartmontools
