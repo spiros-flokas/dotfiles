@@ -4,7 +4,6 @@ base-devel
 btop
 dosfstools
 duf
-edk2-ovmf
 exfatprogs
 fastfetch
 fcft
@@ -50,7 +49,6 @@ pipewire-alsa
 pipewire-pulse
 pixman
 playerctl
-qemu-desktop
 restic
 rsync
 slurp
