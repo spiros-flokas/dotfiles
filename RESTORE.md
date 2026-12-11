@@ -1,16 +1,18 @@
 # Επαναφορά σε καθαρό δίσκο
 
-Κατάσταση: proposed. Βασίζεται στην εγκατάσταση της 2026-11-30, αλλά δεν έχει
-δοκιμαστεί ως ενιαία διαδικασία όπως είναι γραμμένη εδώ.
+Κατάσταση: proposed. Τα βήματα 1 έως 3 και το restore.sh δοκιμάστηκαν σε VM
+(2026-12-12), όχι όμως ακόμα ως ενιαία διαδικασία από αυτό το έγγραφο.
 
-Έχε τον οδηγό ανοιχτό σε άλλη συσκευή.
+Έχε τον οδηγό ανοιχτό σε άλλη συσκευή. Έχε πρόχειρο τον κωδικό του restic
+(το αντίγραφο εκτός SSD) και τον εξωτερικό WD με το repo.
 
 ## 1. Από το Arch ISO (UEFI, ενσύρματο δίκτυο)
 
     lsblk -o NAME,SIZE,TYPE,MODEL,FSTYPE,LABEL,MOUNTPOINTS
 
 Βρες τον δίσκο του συστήματος (εδώ Samsung SSD, ~233G). Το γράμμα μπορεί να
-αλλάξει. Αποσύνδεσε τους εξωτερικούς δίσκους. Στις εντολές: /dev/sdX.
+αλλάξει. Ο εσωτερικός HDD (WD Blue, label data) έχει δεδομένα: μην τον
+επιλέξεις. Αποσύνδεσε τους εξωτερικούς δίσκους. Στις εντολές: /dev/sdX.
 
 ΚΑΤΑΣΤΡΟΦΙΚΟ: σβήνουν όλα τα δεδομένα του /dev/sdX.
 
@@ -76,49 +78,50 @@
     git config --global user.name "spiros-flokas"
     git config --global user.email "<το noreply email από GitHub Settings, Emails>"
     gh repo clone spiros-flokas/dotfiles ~/dotfiles
-    gh repo clone spiros-flokas/dwl ~/src/dwl
 
-## 5. Πακέτα
-Στο /etc/pacman.conf: βγάλε τα σχόλια από Color και από τις δύο γραμμές του
-[multilib].
+## 5. Το σύστημα (restore.sh)
 
-    sudo pacman -Syu
-    sudo pacman -S --needed - < ~/dotfiles/pkglist.txt
-
-Σε ερώτηση για 32-bit Vulkan driver: lib32-vulkan-radeon (RX 570).
-
-    sudo install -m 644 ~/dotfiles/system/etc/systemd/zram-generator.conf /etc/systemd/zram-generator.conf
-
-## 6. dwl (πριν από τα dotfiles και το zsh)
-
-    cd ~/src/dwl
-    git switch spiros
-    git remote add upstream https://codeberg.org/dwl/dwl
-    make && sudo make install
-
-Αν αποτύχει, μη συνεχίσεις: το .zprofile ξεκινά το dwl με exec.
-
-## 7. Dotfiles και shell
-
-    mkdir -p ~/.config ~/.local/bin ~/Pictures/Wallpapers ~/Pictures/screenshots
     cd ~/dotfiles
-    stow -n -v brave dwl foot mako nvim zsh matugen fuzzel portal    # δοκιμή, χωρίς αλλαγές
-    stow brave dwl foot mako nvim zsh matugen fuzzel portal
+    ./restore.sh packages system dwl dotfiles
 
-Αν το stow αναφέρει conflict, μετονόμασε το υπάρχον αρχείο και ξαναδοκίμασε.
-Αντίγραψε εικόνες στο ~/Pictures/Wallpapers. Μετά:
+Στάδια: packages (pacman.conf, αναβάθμιση, pkglist.txt), system (αρχεία του
+system/, fstab του /mnt/data αν υπάρχει ο δίσκος, υπηρεσίες), dwl (clone, build,
+install), dotfiles (Stow). Αν το dwl αποτύχει, μη συνεχίσεις: το .zprofile το
+ξεκινά με exec. Αν το pacman ρωτήσει για provider, για την RX 570 το
+lib32-vulkan-radeon. Αν το stow αναφέρει conflict, μετονόμασε το υπάρχον αρχείο
+και ξανατρέξε το στάδιο dotfiles. Το σχέδιο των σταδίων: ./restore.sh χωρίς
+ορίσματα τυπώνει τη λίστα τους.
 
-    chsh -s /usr/bin/zsh
+## 6. Δεδομένα
+
+Σύνδεσε τον εξωτερικό WD και τρέξε:
+
+    ./restore-data.sh
+
+Ζητά τον κωδικό του restic αν δεν υπάρχει το ~/.config/restic/password. Ο δίσκος
+ανοίγει μόνο για ανάγνωση και δεν αντικαθίσταται κανένα υπάρχον αρχείο. Φέρνει
+Documents, Pictures (και τα wallpapers), pt, .ssh, src, Downloads.
+
+## 7. Firefox και shell
+
+Άνοιξε το Firefox μία φορά, κλείσ' το (δημιουργεί το προφίλ), και μετά:
+
+    ./restore.sh firefox
+    ./restore.sh shell
     reboot
 
 ## 8. Έλεγχοι (login στο tty1, ξεκινά το dwl)
 
+    ~/dotfiles/check-drift.sh
     systemctl --failed
     systemctl --user --failed
     swapon --show
     wpctl status
     pgrep -af swayidle
     sudo ss -tulpn
+
+Το check-drift πρέπει να λέει "No drift". Τα AUR πακέτα που λείπουν εμφανίζονται
+ως πληροφορία, όχι ως drift.
 
 Με το χέρι: bar, αλλαγή us/gr, bindings σε ελληνικό layout, ήχος, Fn πλήκτρα,
 screenshot, σβήσιμο οθόνης στα 10 λεπτά και σωστό bar μετά το wake.
@@ -130,8 +133,9 @@ screenshot, σβήσιμο οθόνης στα 10 λεπτά και σωστό b
     mkdir -p ~/aur && cd ~/aur
     git clone https://aur.archlinux.org/brave-origin-bin.git
 
-Πρόσεξε το ακριβές όνομα (υπάρχουν πακέτα με παρόμοια ονόματα). Διάβασε κάθε
-PKGBUILD και τα συνοδευτικά scripts, μετά makepkg -si.
+Πρόσεξε το ακριβές όνομα (υπάρχουν πακέτα με παρόμοια ονόματα). Η λίστα των
+πακέτων είναι στο aurlist.txt. Διάβασε κάθε PKGBUILD και τα συνοδευτικά
+scripts, μετά makepkg -si.
 
 Packet Tracer: ίδια διαδικασία με το packettracer. Πριν το makepkg, κατέβασε το
 .deb από το netacad (θέλει login) στον φάκελο του PKGBUILD, με το όνομα που ζητά
