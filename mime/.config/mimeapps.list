@@ -1,0 +1,5 @@
+
+[Default Applications]
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop
+image/heic=swayimg.desktop
+image/heif=swayimg.desktop
