@@ -41,6 +41,16 @@ echo "Repository: $RESTIC_REPOSITORY"
 restic --no-lock snapshots --path "$HOME/Documents"
 tmp=$(mktemp -d "$HOME/.restore.XXXXXX")
 restic --no-lock restore latest --path "$HOME/Documents" \
-    --target "$tmp" --exclude "$HOME/src/dwl"
+    --target "$tmp" --exclude "$HOME/src/dwl" --exclude /mnt/data/archive
 cp -a --update=none "$tmp$HOME/." "$HOME/"
 echo "Restored into $HOME (existing files kept)."
+
+# The archive lives on the data disk, restore it in place
+archive=/mnt/data/archive
+if [ -d "$archive" ] && [ -w "$archive" ]; then
+  restic --no-lock restore "latest:$archive" --path "$archive" \
+    --target "$archive" --overwrite never
+  echo "Restored into $archive (existing files kept)."
+else
+  echo "Skipped $archive: directory missing or not writable." >&2
+fi

@@ -18,6 +18,7 @@ fzf
 git
 github-cli
 grim
+imagemagick
 intel-ucode
 lib32-vulkan-radeon
 libinput
@@ -49,6 +50,7 @@ pipewire-alsa
 pipewire-pulse
 pixman
 playerctl
+rclone
 restic
 rsync
 slurp
