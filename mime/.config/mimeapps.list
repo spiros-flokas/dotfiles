@@ -3,3 +3,7 @@
 x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 image/heic=swayimg.desktop
 image/heif=swayimg.desktop
+image/jpeg=swayimg.desktop
+image/png=swayimg.desktop
+image/gif=swayimg.desktop
+image/webp=swayimg.desktop

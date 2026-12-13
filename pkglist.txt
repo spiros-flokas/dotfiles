@@ -4,6 +4,7 @@ base-devel
 btop
 dosfstools
 duf
+edk2-ovmf
 exfatprogs
 fastfetch
 fcft
@@ -15,6 +16,7 @@ freeorion
 fuse2
 fuzzel
 fzf
+gamescope
 git
 github-cli
 grim
@@ -50,6 +52,7 @@ pipewire-alsa
 pipewire-pulse
 pixman
 playerctl
+qemu-desktop
 rclone
 restic
 rsync
