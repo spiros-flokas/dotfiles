@@ -22,6 +22,7 @@ github-cli
 grim
 imagemagick
 intel-ucode
+jdk-openjdk
 lib32-vulkan-radeon
 libinput
 libnotify
@@ -37,6 +38,7 @@ linux-lts
 mako
 man-db
 man-pages
+mangowm
 matugen
 mesa
 mpv
@@ -65,6 +67,7 @@ sudo
 swaybg
 swayidle
 swayimg
+syncthing
 tllist
 trash-cli
 ttf-dejavu
@@ -74,6 +77,7 @@ ttf-nerd-fonts-symbols-mono
 udisks2
 unzip
 vulkan-radeon
+waybar
 wayland
 wayland-protocols
 wireplumber
@@ -86,5 +90,6 @@ xcb-util-wm
 xorg-xlsclients
 xorg-xwayland
 yazi
+zotero
 zram-generator
 zsh
