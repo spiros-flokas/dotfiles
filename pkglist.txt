@@ -17,8 +17,10 @@ fuse2
 fuzzel
 fzf
 gamescope
+gcr-4
 git
 github-cli
+gnome-keyring
 grim
 imagemagick
 intel-ucode
@@ -60,6 +62,7 @@ restic
 rsync
 slurp
 smartmontools
+spotifast
 spotify-launcher
 steam
 stow
@@ -69,6 +72,7 @@ swayidle
 swayimg
 syncthing
 tllist
+traceroute
 trash-cli
 ttf-dejavu
 ttf-jetbrains-mono

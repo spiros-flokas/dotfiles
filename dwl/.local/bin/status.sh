@@ -10,7 +10,7 @@ icon_mute=$'\uf026'             # Nerd Font: volume off
 track=
 
 # playerctl prints a line only when something changes.
-exec {music}< <(exec playerctl --player=spotify --follow metadata \
+exec {music}< <(exec playerctl --player=spotifast --follow metadata \
   --format '{{status}}|{{artist}} - {{title}}' 2>/dev/null)
 music_pid=$!
 trap 'kill "$music_pid" 2>/dev/null' EXIT
