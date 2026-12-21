@@ -2,6 +2,7 @@ adwaita-cursors
 base
 base-devel
 btop
+chromium
 dosfstools
 duf
 edk2-ovmf
@@ -40,7 +41,6 @@ linux-lts
 mako
 man-db
 man-pages
-mangowm
 matugen
 mesa
 mpv
