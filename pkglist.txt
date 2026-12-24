@@ -5,6 +5,7 @@ btop
 chromium
 dosfstools
 duf
+dux-shell
 edk2-ovmf
 exfatprogs
 fastfetch
@@ -36,15 +37,20 @@ links
 linux
 linux-firmware
 linux-lts
+luciole
 mako
 man-db
 man-pages
+mangowm
 matugen
 mesa
 mpv
 ncdu
 neovim
+niri
+noctalia
 noto-fonts-emoji
+opencode
 openrgb
 openssh
 otf-ipafont
@@ -76,6 +82,7 @@ ttf-jetbrains-mono
 ttf-liberation
 ttf-nerd-fonts-symbols-mono
 udisks2
+umbriel
 unzip
 vulkan-radeon
 wayland
@@ -89,6 +96,7 @@ wlroots0.20
 xcb-util-wm
 xorg-xlsclients
 xorg-xwayland
+xwayland-satellite
 yazi
 zotero
 zram-generator
