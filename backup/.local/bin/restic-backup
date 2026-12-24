@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Back up the whole home directory and the archive to the external WD disk.
+# Back up the whole home directory, the archive and the setup notes to the external WD disk.
 # New folders in $HOME are included automatically. Only the list below is skipped.
 set -euo pipefail
 
@@ -67,7 +67,7 @@ export RESTIC_REPOSITORY="$(findmnt -rno TARGET "$dev")/restic-repo"
 # vanished while an application was running). Continue, and report it at the end.
 rc=0
 restic backup --one-file-system --exclude-caches "${excludes[@]/#/--exclude=}" \
-    "$HOME" /mnt/data/archive || rc=$?
+    "$HOME" /mnt/data/archive /mnt/data/Software/Linux/Arch_Setup || rc=$?
 [ "$rc" -eq 0 ] || [ "$rc" -eq 3 ] || exit "$rc"
 
 restic forget --group-by host --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune

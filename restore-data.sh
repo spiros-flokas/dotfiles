@@ -42,22 +42,23 @@ restic --no-lock snapshots --path "$HOME"
 tmp=$(mktemp -d "$HOME/.restore.XXXXXX")
 restic --no-lock restore latest --path "$HOME" \
     --target "$tmp" --exclude "$HOME/src/dwl" --exclude "$HOME/dotfiles" \
-    --exclude /mnt/data/archive
+    --exclude /mnt/data
 # cp refuses to put a folder over a Stow symlink. It still copies everything else,
 # so go on to the archive and report the failure at the end.
 rc=0
 cp -a --update=none "$tmp$HOME/." "$HOME/" || rc=$?
 echo "Restored into $HOME (existing files kept)."
 
-# The archive lives on the data disk, restore it in place
-archive=/mnt/data/archive
-if [ -d "$archive" ] && [ -w "$archive" ]; then
-  restic --no-lock restore "latest:$archive" --path "$archive" \
-    --target "$archive" --overwrite never
-  echo "Restored into $archive (existing files kept)."
-else
-  echo "Skipped $archive: directory missing or not writable." >&2
-fi
+# These live on the data disk, restore them in place
+for dir in /mnt/data/archive /mnt/data/Software/Linux/Arch_Setup; do
+    if mountpoint -q /mnt/data && mkdir -p "$dir" && [ -w "$dir" ]; then
+        restic --no-lock restore "latest:$dir" --path "$dir" \
+            --target "$dir" --overwrite never
+        echo "Restored into $dir (existing files kept)."
+    else
+        echo "Skipped $dir: /mnt/data not mounted or not writable." >&2
+    fi
+done
 
 if [ "$rc" -ne 0 ]; then
     echo "WARNING: some items were not copied, see the cp errors above." >&2
