@@ -100,7 +100,8 @@ lib32-vulkan-radeon. Αν το stow αναφέρει conflict, μετονόμα�
 
 Ζητά τον κωδικό του restic αν δεν υπάρχει το ~/.config/restic/password. Ο δίσκος
 ανοίγει μόνο για ανάγνωση και δεν αντικαθίσταται κανένα υπάρχον αρχείο. Φέρνει
-Documents, Pictures (και τα wallpapers), pt, .ssh, src, Downloads.
+όλο το home εκτός από τις εξαιρέσεις του restic-backup, και το /mnt/data/archive.
+Τα ~/dotfiles και ~/src/dwl παραλείπονται, γιατί έχουν ήδη γίνει clone.
 
 ## 8. Έλεγχοι (login στο tty1, ξεκινά το dwl)
 

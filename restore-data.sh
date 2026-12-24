@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Restore personal data from the restic repo on the external WD disk.
 # Needs: restic, the repository password, the WD disk connected (or RESTIC_REPOSITORY set).
-# Existing files are never overwritten. ~/src/dwl is skipped (restore.sh clones it).
+# Existing files are never overwritten. ~/src/dwl and ~/dotfiles are skipped (already cloned).
 set -euo pipefail
 
 uuid=52a3d7cb-2935-4aef-b5a7-faafc7681580
@@ -38,11 +38,15 @@ if [ -z "${RESTIC_REPOSITORY:-}" ]; then
 fi
 
 echo "Repository: $RESTIC_REPOSITORY"
-restic --no-lock snapshots --path "$HOME/Documents"
+restic --no-lock snapshots --path "$HOME"
 tmp=$(mktemp -d "$HOME/.restore.XXXXXX")
-restic --no-lock restore latest --path "$HOME/Documents" \
-    --target "$tmp" --exclude "$HOME/src/dwl" --exclude /mnt/data/archive
-cp -a --update=none "$tmp$HOME/." "$HOME/"
+restic --no-lock restore latest --path "$HOME" \
+    --target "$tmp" --exclude "$HOME/src/dwl" --exclude "$HOME/dotfiles" \
+    --exclude /mnt/data/archive
+# cp refuses to put a folder over a Stow symlink. It still copies everything else,
+# so go on to the archive and report the failure at the end.
+rc=0
+cp -a --update=none "$tmp$HOME/." "$HOME/" || rc=$?
 echo "Restored into $HOME (existing files kept)."
 
 # The archive lives on the data disk, restore it in place
@@ -54,3 +58,9 @@ if [ -d "$archive" ] && [ -w "$archive" ]; then
 else
   echo "Skipped $archive: directory missing or not writable." >&2
 fi
+
+if [ "$rc" -ne 0 ]; then
+    echo "WARNING: some items were not copied, see the cp errors above." >&2
+    echo "'cannot overwrite non-directory' is expected for folders linked by Stow." >&2
+fi
+exit "$rc"

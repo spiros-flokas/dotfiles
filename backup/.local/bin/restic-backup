@@ -1,8 +1,47 @@
 #!/usr/bin/env bash
+# Back up the whole home directory and the archive to the external WD disk.
+# New folders in $HOME are included automatically. Only the list below is skipped.
 set -euo pipefail
 
 dev=/dev/disk/by-uuid/52a3d7cb-2935-4aef-b5a7-faafc7681580
 export RESTIC_PASSWORD_FILE="$HOME/.config/restic/password"
+
+excludes=(
+    # Caches and trash
+    "$HOME/.cache"
+    "$HOME/.var/app/*/cache"
+    "$HOME/.local/share/Trash"
+    "$HOME/.config/**/Cache"
+    "$HOME/.config/**/Code Cache"
+    "$HOME/.config/**/GPUCache"
+    "$HOME/.config/**/GPUPersistentCache"
+    "$HOME/.config/**/Service Worker"
+    "$HOME/.config/**/*_crx_cache"
+    "$HOME/.config/**/adblock_cache"
+
+    # Games and applications that can be downloaded again
+    "$HOME/.local/share/Steam"
+    "$HOME/.steam"
+    "$HOME/.local/share/spotify-launcher"
+
+    # AUR builds, VM disks and images
+    "$HOME/aur"
+    "$HOME/vm/**/*.qcow2"
+    "$HOME/vm/**/*.iso"
+    "$HOME/vm/**/*.img"
+
+    # Leftovers of the removed spotifast
+    "$HOME/.config/spotifast"
+    "$HOME/.local/state/spotifast"
+
+    # Dependencies and build output in projects
+    "$HOME/**/node_modules"
+    "$HOME/**/__pycache__"
+    "$HOME/**/.venv"
+
+    # Temporary folder of restore-data.sh
+    "$HOME/.restore.*"
+)
 
 [ -b "$dev" ] || { echo "WD not connected" >&2; exit 1; }
 
@@ -11,20 +50,30 @@ mountpoint -q /mnt/data || { echo "/mnt/data not mounted" >&2; exit 1; }
 
 mounted_here=0
 if ! findmnt -rn "$dev" >/dev/null; then
-udisksctl mount -b "$dev" >/dev/null
-mounted_here=1
+    udisksctl mount -b "$dev" >/dev/null
+    mounted_here=1
 fi
 
 cleanup() {
-if [ "$mounted_here" = 1 ]; then
-udisksctl unmount -b "$dev" >/dev/null
-fi
+    if [ "$mounted_here" = 1 ]; then
+        udisksctl unmount -b "$dev" >/dev/null
+    fi
 }
 trap cleanup EXIT
 
 export RESTIC_REPOSITORY="$(findmnt -rno TARGET "$dev")/restic-repo"
 
-restic backup --exclude-caches \
-~/Documents ~/Music ~/Pictures ~/pt ~/.ssh ~/src ~/Downloads ~/Zotero /mnt/data/archive
+# Exit code 3: snapshot saved, but some files could not be read (e.g. they
+# vanished while an application was running). Continue, and report it at the end.
+rc=0
+restic backup --one-file-system --exclude-caches "${excludes[@]/#/--exclude=}" \
+    "$HOME" /mnt/data/archive || rc=$?
+[ "$rc" -eq 0 ] || [ "$rc" -eq 3 ] || exit "$rc"
+
 restic forget --group-by host --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
 restic check --read-data-subset=5%
+
+if [ "$rc" -eq 3 ]; then
+    echo "WARNING: some files could not be read, see the errors above" >&2
+fi
+exit "$rc"
