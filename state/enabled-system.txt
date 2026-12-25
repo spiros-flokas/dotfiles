@@ -1,7 +1,9 @@
 fstrim.timer
 getty@.service
+man-db.timer
 paccache.timer
 remote-fs.target
+systemd-factory-reset.socket
 systemd-networkd-resolve-hook.socket
 systemd-networkd.service
 systemd-networkd.socket
@@ -9,8 +11,13 @@ systemd-networkd-varlink-metrics.socket
 systemd-networkd-varlink.socket
 systemd-networkd-wait-online.service
 systemd-network-generator.service
+systemd-pcrextend.socket
 systemd-resolved-monitor.socket
 systemd-resolved.service
 systemd-resolved-varlink.socket
+systemd-storage-block.socket
+systemd-storage-fs.socket
+systemd-sysext.socket
+systemd-sysupdate.socket
 systemd-timesyncd.service
 systemd-userdbd.socket
