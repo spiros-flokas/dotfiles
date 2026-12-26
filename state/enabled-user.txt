@@ -1,4 +1,5 @@
 dms.service
+hypridle.service
 p11-kit-server.socket
 pipewire-pulse.socket
 pipewire.socket
@@ -6,4 +7,5 @@ syncthing.service
 systemd-ptybrokerd.socket
 systemd-storage-fs.socket
 wireplumber.service
+xdg-desktop-autostart.target
 xdg-user-dirs.service

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Restore the post-install layer of this system from the dotfiles repo.
 # Run as the normal user (not root) after the base install and first login.
-#   ./restore.sh <stage>...      stages: packages system dwl dotfiles firefox shell
+#   ./restore.sh <stage>...      stages: packages system dwl dotfiles desktop firefox shell
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 repo=$PWD
@@ -88,12 +88,22 @@ stage_dwl() {
 stage_dotfiles() {
     local pkgs
     log "Directories (pre-created so that stow links files, not whole directories)"
-    mkdir -p ~/.config ~/.local/bin ~/Pictures/Wallpapers ~/Pictures/screenshots
+    mkdir -p ~/.config/dms ~/.config/xdg-desktop-portal ~/.local/bin ~/Pictures/Wallpapers ~/Pictures/screenshots
     pkgs=$(stow_packages)
     log "Stow (dry run)"
     stow -d "$repo" -t "$HOME" -n -v $pkgs
     log "Stow"
     stow -d "$repo" -t "$HOME" $pkgs
+    # Written by DMS on first start, not in git. hyprland.lua needs it to exist.
+    touch ~/.config/hypr/dms/colors.lua
+}
+
+stage_desktop() {
+    log "User units for Hyprland and DMS"
+    dms systemd enable --compositor hyprland
+    systemctl --user enable hypridle.service
+    # DMS owns notifications, mako must not start through D-Bus
+    systemctl --user mask mako.service
 }
 
 stage_firefox() {
@@ -115,7 +125,7 @@ stage_shell() {
     echo "Done. Reboot, then log in on tty1."
 }
 
-[ $# -gt 0 ] || { echo "usage: $0 <stage>... (stages: packages system dwl dotfiles firefox shell)" >&2; exit 2; }
+[ $# -gt 0 ] || { echo "usage: $0 <stage>... (stages: packages system dwl dotfiles desktop firefox shell)" >&2; exit 2; }
 for s in "$@"; do
     declare -F "stage_$s" >/dev/null || { echo "unknown stage: $s" >&2; exit 2; }
     "stage_$s"
