@@ -1,0 +1,12 @@
+#!/bin/sh
+# Random wallpaper at login. DMS may still be starting, so set it and check that it stayed.
+wall=$(find -L "$HOME/Pictures/Wallpapers" -type f \
+    \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | shuf -n1)
+[ -n "$wall" ] || { echo "no wallpapers found"; exit 1; }
+for i in $(seq 30); do
+    dms ipc call wallpaper set "$wall" >/dev/null 2>&1
+    sleep 1
+    [ "$(dms ipc call wallpaper get 2>/dev/null)" = "$wall" ] && { echo "set: $wall"; exit 0; }
+done
+echo "DMS did not accept: $wall"
+exit 1
