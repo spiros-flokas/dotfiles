@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Restore the post-install layer of this system from the dotfiles repo.
 # Run as the normal user (not root) after the base install and first login.
-#   ./restore.sh <stage>...      stages: packages system dwl dotfiles desktop firefox shell
+#   ./restore.sh <stage>...      stages: packages system dotfiles desktop firefox shell
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 repo=$PWD
@@ -67,24 +67,6 @@ stage_system() {
     done < state/enabled-system.txt
 }
 
-stage_dwl() {
-    local src=$HOME/src/dwl
-    log "dwl: clone, build, install"
-    mkdir -p "$HOME/src"
-    [ -d "$src" ] || git clone https://github.com/spiros-flokas/dwl "$src"
-    git -C "$src" switch spiros
-    git -C "$src" remote get-url upstream >/dev/null 2>&1 \
-        || git -C "$src" remote add upstream https://codeberg.org/dwl/dwl
-    [ -f "$src/config.h" ] || cp "$src/config.def.h" "$src/config.h"
-    make -C "$src" clean
-    make -C "$src"
-    sudo make -C "$src" install
-    if ldd /usr/local/bin/dwl | grep 'not found'; then
-        echo "dwl is missing libraries" >&2
-        exit 1
-    fi
-}
-
 stage_dotfiles() {
     local pkgs
     log "Directories (pre-created so that stow links files, not whole directories)"
@@ -101,8 +83,6 @@ stage_desktop() {
     dms systemd enable --compositor niri
     systemctl --user daemon-reload
     systemctl --user add-wants niri.service swayidle.service
-    # DMS owns notifications, mako must not start through D-Bus
-    systemctl --user mask mako.service
 }
 
 stage_firefox() {
@@ -124,7 +104,7 @@ stage_shell() {
     echo "Done. Reboot, then log in on tty1."
 }
 
-[ $# -gt 0 ] || { echo "usage: $0 <stage>... (stages: packages system dwl dotfiles desktop firefox shell)" >&2; exit 2; }
+[ $# -gt 0 ] || { echo "usage: $0 <stage>... (stages: packages system dotfiles desktop firefox shell)" >&2; exit 2; }
 for s in "$@"; do
     declare -F "stage_$s" >/dev/null || { echo "unknown stage: $s" >&2; exit 2; }
     "stage_$s"

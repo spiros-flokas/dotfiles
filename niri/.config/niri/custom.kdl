@@ -50,5 +50,3 @@ binds {
     XF86Tools      repeat=false { spawn "/home/spiros/.local/bin/niri-scratch" "music" "spotify" "spotify-launcher"; }
     XF86Calculator repeat=false { spawn "/home/spiros/.local/bin/niri-scratch" "calc" "calc" "kitty" "--class" "calc" "qalc"; }
 }
-
-spawn-at-startup "/home/spiros/.local/bin/dms-random-wall"

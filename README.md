@@ -17,6 +17,7 @@ Arch Linux στον z77 με niri και DMS. Επαναφορά σε καθαρ
   Φορτώνεται μετά τα πλήκτρα του DMS, άρα υπερισχύει.
 - niri/.config/niri/dms/: αρχεία του DMS, δεν αλλάζουν με το χέρι.
 - niri/.local/bin/niri-scratch: Spotify και qalc ως scratchpads.
+- niri/.local/bin/dms-random-wall: τυχαίο wallpaper, τρέχει από το .zprofile πριν το niri.
 - niri/.config/systemd/user/swayidle.service: σβήνει οθόνη και RGB στα 10 λεπτά.
 
 Μετά από dms setup: ξαναγράφει το config.kdl και το kitty.conf, και βάζει τον
@@ -25,15 +26,6 @@ Arch Linux στον z77 με niri και DMS. Επαναφορά σε καθαρ
     git diff                         # τι άλλαξε
     git restore niri kitty           # επαναφορά, σβήνει και αλλαγές χωρίς commit
     sudo gpasswd -d $USER input      # ισχύει μετά από reboot
-
-## dwl (εφεδρεία)
-Ξεκινά με start-dwl από άλλο tty, χωρίς ανοιχτό niri. Ξεχωριστό repo (spiros-flokas/dwl), branch spiros, τοπικά στο ~/src/dwl.
-
-Μετά από αλλαγή στο config.def.h:
-
-    cp config.def.h config.h && make && sudo make install
-
-Upstream: https://codeberg.org/dwl/dwl
 
 ## AUR
 Χωρίς helper: το pacman -Syu δεν τα ενημερώνει. Για καθένα, στο ~/aur/<πακέτο>:

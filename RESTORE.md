@@ -83,13 +83,11 @@
 ## 5. Το σύστημα (restore.sh)
 
     cd ~/dotfiles
-    ./restore.sh packages system dwl dotfiles desktop
+    ./restore.sh packages system dotfiles desktop
 
 Στάδια: packages (pacman.conf, αναβάθμιση, pkglist.txt), system (αρχεία του
-system/, fstab του /mnt/data αν υπάρχει ο δίσκος, υπηρεσίες), dwl (clone, build,
-install), dotfiles (Stow), desktop (υπηρεσίες χρήστη για DMS και swayidle). Το dwl
-είναι εφεδρεία: αν αποτύχει το build, συνέχισε με ./restore.sh dotfiles desktop.
-Αν το pacman ρωτήσει για provider, για την RX 570 το
+system/, fstab του /mnt/data αν υπάρχει ο δίσκος, υπηρεσίες), dotfiles (Stow),
+desktop (υπηρεσίες χρήστη για DMS και swayidle). Αν το pacman ρωτήσει για provider, για την RX 570 το
 lib32-vulkan-radeon. Αν το stow αναφέρει conflict, μετονόμασε το υπάρχον αρχείο
 και ξανατρέξε το στάδιο dotfiles. Το σχέδιο των σταδίων: ./restore.sh χωρίς
 ορίσματα τυπώνει τη λίστα τους.
@@ -104,14 +102,15 @@ lib32-vulkan-radeon. Αν το stow αναφέρει conflict, μετονόμα�
 ανοίγει μόνο για ανάγνωση και δεν αντικαθίσταται κανένα υπάρχον αρχείο. Φέρνει
 όλο το home εκτός από τις εξαιρέσεις του restic-backup, το /mnt/data/archive και το
 /mnt/data/Software/Linux/Arch_Setup (ο δίσκος data πρέπει να είναι mounted).
-Τα ~/dotfiles και ~/src/dwl παραλείπονται, γιατί έχουν ήδη γίνει clone.
+Το ~/dotfiles παραλείπεται, γιατί έχει ήδη γίνει clone.
 
 ## 7. Shell και Firefox
 
     ./restore.sh shell
     reboot
 
-Μετά το login στο tty1 ξεκινά το niri. Άνοιξε τον Firefox μία φορά, κλείσε τον
+Μετά το login στο tty1 ξεκινά το niri. Αν δεν έχει wallpaper, όρισε ένα από το DMS
+(Super+Y). Άνοιξε τον Firefox μία φορά, κλείσε τον
 (δημιουργεί το προφίλ), και μετά:
 
     cd ~/dotfiles && ./restore.sh firefox

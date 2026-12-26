@@ -1,6 +1,0 @@
-#!/bin/sh
-# Print the path of a random wallpaper.
-dir="$HOME/Pictures/Wallpapers"
-img=$(find "$dir" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) | shuf -n1)
-[ -n "$img" ] || { echo "no images found in $dir" >&2; exit 1; }
-printf '%s\n' "$img"
