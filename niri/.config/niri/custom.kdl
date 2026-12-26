@@ -1,0 +1,54 @@
+// Own settings, loaded after the DMS includes so they take precedence.
+
+input {
+    keyboard {
+        xkb {
+            layout "us,gr"
+            options "grp:alt_shift_toggle"
+        }
+    }
+    mouse {
+        accel-profile "flat"
+        accel-speed 0.0
+    }
+}
+
+prefer-no-csd
+
+screenshot-path "~/Pictures/screenshots/%Y-%m-%d_%H-%M-%S.png"
+
+// Scratchpad apps, see ~/.local/bin/niri-scratch
+window-rule {
+    match app-id="^[Ss]potify$"
+    open-floating true
+    default-column-width { proportion 0.7; }
+    default-window-height { proportion 0.8; }
+}
+window-rule {
+    match app-id="^calc$"
+    open-floating true
+    default-column-width { fixed 640; }
+    default-window-height { fixed 420; }
+}
+
+// Luciole as file picker
+window-rule {
+    match app-id=r#"^dev\.noctalia\.luciole-chooser$"#
+    open-floating true
+    default-column-width { fixed 1100; }
+    default-window-height { fixed 700; }
+}
+
+binds {
+    // Replaces the DMS display profile bind, not needed with one monitor
+    Mod+P hotkey-overlay-title="Application Launcher" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
+    Mod+E hotkey-overlay-title="File Manager" { spawn "luciole"; }
+
+    XF86Explorer   { spawn "luciole"; }
+    XF86HomePage   { spawn "brave-origin"; }
+    XF86Mail       { spawn "brave-origin" "--new-window" "https://proton.me"; }
+    XF86Tools      repeat=false { spawn "/home/spiros/.local/bin/niri-scratch" "music" "spotify" "spotify-launcher"; }
+    XF86Calculator repeat=false { spawn "/home/spiros/.local/bin/niri-scratch" "calc" "calc" "kitty" "--class" "calc" "qalc"; }
+}
+
+spawn-at-startup "/home/spiros/.local/bin/dms-random-wall"

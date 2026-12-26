@@ -88,20 +88,19 @@ stage_dwl() {
 stage_dotfiles() {
     local pkgs
     log "Directories (pre-created so that stow links files, not whole directories)"
-    mkdir -p ~/.config/dms ~/.config/xdg-desktop-portal ~/.local/bin ~/Pictures/Wallpapers ~/Pictures/screenshots
+    mkdir -p ~/.config/dms ~/.config/niri/dms ~/.config/systemd/user ~/.config/xdg-desktop-portal ~/.local/bin ~/Pictures/Wallpapers ~/Pictures/screenshots
     pkgs=$(stow_packages)
     log "Stow (dry run)"
     stow -d "$repo" -t "$HOME" -n -v $pkgs
     log "Stow"
     stow -d "$repo" -t "$HOME" $pkgs
-    # Written by DMS on first start, not in git. hyprland.lua needs it to exist.
-    touch ~/.config/hypr/dms/colors.lua
 }
 
 stage_desktop() {
-    log "User units for Hyprland and DMS"
-    dms systemd enable --compositor hyprland
-    systemctl --user enable hypridle.service
+    log "User units for niri and DMS"
+    dms systemd enable --compositor niri
+    systemctl --user daemon-reload
+    systemctl --user add-wants niri.service swayidle.service
     # DMS owns notifications, mako must not start through D-Bus
     systemctl --user mask mako.service
 }

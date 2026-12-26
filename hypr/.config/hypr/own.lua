@@ -30,6 +30,7 @@ hl.window_rule({
     name  = "spotify-scratch",
     match = { class = "^[Ss]potify$" },
     workspace = "special:music silent",
+    float = true, center = true, size = "1300 860",
 })
 hl.window_rule({
     name  = "calc-float",
@@ -51,3 +52,45 @@ hl.bind("XF86Mail",       hl.dsp.exec_cmd("brave-origin --new-window https://pro
 hl.on("hyprland.start", function()
     hl.exec_cmd("$HOME/.local/bin/dms-random-wall")
 end)
+
+-- Only the matching app may live in a named scratchpad, anything else goes to the normal workspace
+local allowed = {
+    ["special:music"] = { spotify = true },
+    ["special:calc"]  = { calc = true },
+}
+hl.on("window.open", function(w)
+    local ws = w.workspace
+    local ok = ws and allowed[ws.addressable_name]
+    local class = (w.class or ""):lower()
+    if not ok or class == "" or ok[class] then return end
+
+    local mon = w.monitor
+    if not mon or not mon.active_workspace then return end
+    hl.dispatch(hl.dsp.window.move({
+        window    = "address:" .. w.address,
+        workspace = mon.active_workspace.addressable_name,
+        follow    = false,
+    }))
+    -- Close the scratchpad so the new window is visible
+    if mon.active_special_workspace then
+        hl.dispatch(hl.dsp.workspace.toggle_special((ws.addressable_name:gsub("^special:", ""))))
+    end
+    hl.dispatch(hl.dsp.focus({ window = "address:" .. w.address }))
+end)
+
+-- Changing workspace also hides an open scratchpad
+hl.config({ binds = { hide_special_on_workspace_change = true } })
+
+-- A left click outside the scratchpad window hides it, the click still reaches what is below
+hl.bind("mouse:272", function()
+    local ws = hl.get_active_special_workspace()
+    if not ws then return end
+    local pos = hl.get_cursor_pos()
+    for _, w in ipairs(hl.get_workspace_windows(ws)) do
+        if pos.x >= w.at.x and pos.x <= w.at.x + w.size.x
+            and pos.y >= w.at.y and pos.y <= w.at.y + w.size.y then
+            return
+        end
+    end
+    hl.dispatch(hl.dsp.workspace.toggle_special((ws.addressable_name:gsub("^special:", ""))))
+end, { non_consuming = true })

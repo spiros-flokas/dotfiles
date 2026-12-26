@@ -1,0 +1,52 @@
+#!/bin/sh
+# Toggle a named DMS scratchpad on niri, start the app on first use.
+# usage: niri-scratch <pad> <app-id> <command> [args...]
+[ $# -ge 3 ] || { echo "usage: $0 <pad> <app-id> <command> [args...]" >&2; exit 2; }
+pad=$1 app=$2
+shift 2
+
+# A second key press while the app is still starting must not start it twice
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/niri-scratch-$pad.lock"
+flock -n 9 || exit 0
+
+# First window with this app-id: "<id> focused|here|elsewhere", empty if none.
+# "here" means on the same workspace as the focused window.
+find_window() {
+    niri msg windows | awk -v app="$app" '
+        /^Window ID/ { id = $3; sub(/:.*/, "", id); foc = /\(focused\)/ }
+        /^  App ID:/ { gsub(/"/, "", $3); if (!win && tolower($3) == tolower(app)) { win = id; winfoc = foc } }
+        /^  Workspace ID:/ { ws[id] = $3; if (foc) cur = $3 }
+        END { if (win) print win, (winfoc ? "focused" : (cur != "" && ws[win] == cur ? "here" : "elsewhere")) }'
+}
+
+result=$(dms ipc call scratchpad toggle "$pad")
+case $result in
+    *SCRATCHPAD_EMPTY*) ;;
+    *SCRATCHPAD_SHOWN*|*SCRATCHPAD_HIDDEN*) exit 0 ;;
+    *) echo "$result" >&2; exit 1 ;;
+esac
+
+# The pad is empty: the app is not running, or it is open but was never hidden
+set -- "$(find_window)" "$@"
+win=$1
+shift
+case $win in
+    "")
+        # Leave the new window where it opens, the next press hides it
+        "$@" 9>&- >/dev/null 2>&1 &
+        for i in $(seq 100); do
+            sleep 0.2
+            [ -n "$(find_window)" ] && exit 0
+        done
+        echo "no window with app-id $app" >&2
+        exit 1 ;;
+    *elsewhere)
+        niri msg action focus-window --id "${win% *}" ;;
+    *)
+        # "scratchpad move" acts on the focused window
+        if [ "${win#* }" = here ]; then
+            niri msg action focus-window --id "${win% *}"
+            sleep 0.2
+        fi
+        dms ipc call scratchpad move "$pad" ;;
+esac

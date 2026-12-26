@@ -359,7 +359,7 @@
   "monoFontFamily": "JetBrains Mono",
   "matugenSourceMode": "dominant",
   "matugenContrast": 0,
-  "customPowerActionLogout": "hyprshutdown",
+  "customPowerActionLogout": "",
   "displayFontFamily": "DM Serif Display",
   "blurBorderEnabled": true,
   "blurEnabled": true,
@@ -374,5 +374,6 @@
   "popupTransparency": 0.75,
   "foregroundLayerTransparency": 0.7,
   "terminalOpacity": 90,
-  "clockFormat": "24h"
+  "clockFormat": "24h",
+  "niriLayoutBorderSize": 1
 }
