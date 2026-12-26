@@ -1,3 +1,4 @@
 brave-origin-bin
 claude-code
+heroic-games-launcher-bin
 packettracer
