@@ -23,9 +23,6 @@ gamescope
 git
 github-cli
 grim
-hypridle
-hyprland
-hyprshutdown
 imagemagick
 intel-ucode
 jdk-openjdk
@@ -52,6 +49,7 @@ mesa
 mpv
 ncdu
 neovim
+niri
 noto-fonts-emoji
 opencode
 openrgb
@@ -97,9 +95,10 @@ wlopm
 wlr-randr
 wlroots0.20
 xcb-util-wm
-xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
 xorg-xlsclients
 xorg-xwayland
+xwayland-satellite
 yazi
 zathura
 zathura-pdf-poppler
