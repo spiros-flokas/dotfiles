@@ -375,5 +375,7 @@
   "foregroundLayerTransparency": 0.7,
   "terminalOpacity": 90,
   "clockFormat": "24h",
-  "niriLayoutBorderSize": 1
+  "niriLayoutBorderSize": 1,
+  "floatingWindowTitleBars": true,
+  "avatarRing": "none"
 }

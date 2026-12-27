@@ -1,52 +1,64 @@
-#!/bin/sh
-# Toggle a named DMS scratchpad on niri, start the app on first use.
-# usage: niri-scratch <pad> <app-id> <command> [args...]
-[ $# -ge 3 ] || { echo "usage: $0 <pad> <app-id> <command> [args...]" >&2; exit 2; }
-pad=$1 app=$2
-shift 2
+#!/usr/bin/perl
+# Show or hide a floating app on niri, start it on first use.
+# usage: niri-scratch <app-id> <command> [args...]
+#
+# Hidden windows wait on one named workspace that always sits first (custom.kdl),
+# so Mod+1..9 never land on it. The "scratchpad:" prefix hides it from the DMS bar.
+use strict;
+use warnings;
+use JSON::PP;
+use Fcntl ':flock';
+
+my $PAD = 'scratchpad:apps';
+my ($app, @cmd) = @ARGV;
+die "usage: $0 <app-id> <command> [args...]\n" unless @cmd;
 
 # A second key press while the app is still starting must not start it twice
-exec 9>"${XDG_RUNTIME_DIR:-/tmp}/niri-scratch-$pad.lock"
-flock -n 9 || exit 0
+my $run = $ENV{XDG_RUNTIME_DIR} // '/tmp';
+open my $lock, '>', "$run/niri-scratch-$app.lock" or die "lock: $!\n";
+flock $lock, LOCK_EX | LOCK_NB or exit 0;
 
-# First window with this app-id: "<id> focused|here|elsewhere", empty if none.
-# "here" means on the same workspace as the focused window.
-find_window() {
-    niri msg windows | awk -v app="$app" '
-        /^Window ID/ { id = $3; sub(/:.*/, "", id); foc = /\(focused\)/ }
-        /^  App ID:/ { gsub(/"/, "", $3); if (!win && tolower($3) == tolower(app)) { win = id; winfoc = foc } }
-        /^  Workspace ID:/ { ws[id] = $3; if (foc) cur = $3 }
-        END { if (win) print win, (winfoc ? "focused" : (cur != "" && ws[win] == cur ? "here" : "elsewhere")) }'
+sub get {
+    open my $fh, '-|', 'niri', 'msg', '--json', $_[0] or die "niri: $!\n";
+    local $/;
+    return @{ decode_json(<$fh> // '[]') };
+}
+sub action { system('niri', 'msg', 'action', @_) == 0 or die "niri action failed: @_\n" }
+sub window { (grep { lc($_->{app_id} // '') eq lc $app } get('windows'))[0] }
+
+my $win = window();
+if (!$win) {
+    my $pid = fork // die "fork: $!\n";
+    if (!$pid) {
+        close $lock;
+        open STDOUT, '>', '/dev/null';
+        open STDERR, '>', '/dev/null';
+        exec @cmd or exit 127;
+    }
+    for (1 .. 100) {
+        select undef, undef, undef, 0.2;
+        exit 0 if window();
+    }
+    die "no window with app-id $app\n";
 }
 
-result=$(dms ipc call scratchpad toggle "$pad")
-case $result in
-    *SCRATCHPAD_EMPTY*) ;;
-    *SCRATCHPAD_SHOWN*|*SCRATCHPAD_HIDDEN*) exit 0 ;;
-    *) echo "$result" >&2; exit 1 ;;
-esac
+my @ws = sort { $a->{idx} <=> $b->{idx} } get('workspaces');
+my ($pad) = grep { ($_->{name} // '') eq $PAD } @ws;
+my ($cur) = grep { $_->{is_focused} } @ws or die "no focused workspace\n";
 
-# The pad is empty: the app is not running, or it is open but was never hidden
-set -- "$(find_window)" "$@"
-win=$1
-shift
-case $win in
-    "")
-        # Leave the new window where it opens, the next press hides it
-        "$@" 9>&- >/dev/null 2>&1 &
-        for i in $(seq 100); do
-            sleep 0.2
-            [ -n "$(find_window)" ] && exit 0
-        done
-        echo "no window with app-id $app" >&2
-        exit 1 ;;
-    *elsewhere)
-        niri msg action focus-window --id "${win% *}" ;;
-    *)
-        # "scratchpad move" acts on the focused window
-        if [ "${win#* }" = here ]; then
-            niri msg action focus-window --id "${win% *}"
-            sleep 0.2
-        fi
-        dms ipc call scratchpad move "$pad" ;;
-esac
+if ($win->{workspace_id} == $cur->{id} && !($pad && $pad->{id} == $cur->{id})) {
+    # DMS removes the name if it empties the workspace itself (dock, window list)
+    if (!$pad) {
+        action('set-workspace-name', '--workspace', $ws[-1]{idx}, $PAD);
+        action('move-workspace-to-index', '--reference', $PAD, 1);
+    }
+    action('move-window-to-workspace', '--window-id', $win->{id}, '--focus', 'false', $PAD);
+} else {
+    my $target = $cur->{idx};
+    if ($pad && $pad->{id} == $cur->{id}) {
+        $target = $pad->{idx} + 1;
+        action('focus-workspace', $target);
+    }
+    action('move-window-to-workspace', '--window-id', $win->{id}, '--focus', 'false', $target);
+    action('focus-window', '--id', $win->{id});
+}
