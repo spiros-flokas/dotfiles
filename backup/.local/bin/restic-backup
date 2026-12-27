@@ -24,8 +24,10 @@ excludes=(
     "$HOME/.steam"
     "$HOME/.local/share/spotify-launcher"
 
-    # AUR builds, VM disks and images
+    # AUR and Zig builds, VM disks and images
     "$HOME/aur"
+    "$HOME/src/**/.zig-cache"
+    "$HOME/src/**/zig-out"
     "$HOME/vm/**/*.qcow2"
     "$HOME/vm/**/*.iso"
     "$HOME/vm/**/*.img"

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Start river with kwm from a tty.
+export XDG_CURRENT_DESKTOP=river
+export XKB_DEFAULT_LAYOUT=us,gr XKB_DEFAULT_OPTIONS=grp:alt_shift_toggle
+export XCURSOR_THEME=Adwaita XCURSOR_SIZE=24
+exec river -c "$HOME/.local/bin/kwm-status | $HOME/src/kwm/zig-out/bin/kwm" 2>"$HOME/kwm.log"

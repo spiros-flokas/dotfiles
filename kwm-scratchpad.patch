@@ -1,0 +1,95 @@
+diff --git a/src/kwm/binding.zig b/src/kwm/binding.zig
+index cf2fc8d..bd78dfb 100644
+--- a/src/kwm/binding.zig
++++ b/src/kwm/binding.zig
+@@ -118,6 +118,7 @@ pub const Action = union(enum) {
+     set_window_tag: struct { tag: Tag, focus_follow: bool = false },
+     toggle_output_tag: struct { mask: u32 },
+     toggle_window_tag: struct { mask: u32 },
++    toggle_scratch: struct { mask: u32, argv: []const []const u8 },
+     switch_to_previous_tag,
+     toggle_floating,
+     toggle_sticky,
+diff --git a/src/kwm/output.zig b/src/kwm/output.zig
+index 4a10eb2..10696fe 100644
+--- a/src/kwm/output.zig
++++ b/src/kwm/output.zig
+@@ -259,6 +259,38 @@ pub fn set_tag(self: *Self, tag: u32) void {
+ }
+ 
+ 
++/// Tags 1-9 are normal tags, higher ones hold scratchpad windows.
++pub const scratch_mask: u32 = ~@as(u32, 0b111111111);
++
++
++/// Windows opened while a scratchpad is visible must not join it.
++pub fn new_window_tag(self: *const Self) u32 {
++    const normal = self.tag & ~scratch_mask;
++    return if (normal != 0) normal else self.tag;
++}
++
++
++/// Show or hide the windows on scratch tag `mask`, run `argv` if there are none.
++pub fn toggle_scratch(self: *Self, mask: u32, argv: []const []const u8) void {
++    var it = ctx.windows.safeIterator(.forward);
++    while (it.next()) |window| {
++        if (window.tag & mask == 0) continue;
++        self.toggle_tag(mask);
++        if (window.is_visible_in(self)) ctx.focus(window, true);
++        return;
++    }
++    if (self.tag & mask == 0) self.toggle_tag(mask);
++    ctx.spawn(argv);
++}
++
++
++/// Hide every visible scratchpad.
++pub fn hide_scratch(self: *Self) void {
++    const mask = self.tag & scratch_mask;
++    if (mask != 0) self.toggle_tag(mask);
++}
++
++
+ pub fn switch_to_previous_tag(self: *Self) void {
+     const prev_main_tag = self.prev_main_tag;
+ 
+diff --git a/src/kwm/seat.zig b/src/kwm/seat.zig
+index dabc2f1..71317e8 100644
+--- a/src/kwm/seat.zig
++++ b/src/kwm/seat.zig
+@@ -642,6 +642,11 @@ fn handle_actions(self: *Self) void {
+                     output.toggle_tag(data.mask);
+                 }
+             },
++            .toggle_scratch => |data| {
++                if (ctx.current_output) |output| {
++                    output.toggle_scratch(data.mask, data.argv);
++                }
++            },
+             .toggle_window_tag => |data| {
+                 if (ctx.focused_window()) |window| {
+                     window.toggle_tag(data.mask);
+@@ -870,6 +875,10 @@ fn window_interaction(self: *Self, window: *Window) void {
+     log.debug("<{*}> interaction with window {*}", .{ self, window });
+ 
+     ctx.focus(window, true);
++    // a click outside a scratchpad hides it
++    if (window.output) |output| {
++        if (window.tag & Output.scratch_mask == 0) output.hide_scratch();
++    }
+     self.has_pointer_interaction = true;
+ }
+ 
+diff --git a/src/kwm/window.zig b/src/kwm/window.zig
+index 476b9c3..f318d9f 100644
+--- a/src/kwm/window.zig
++++ b/src/kwm/window.zig
+@@ -161,7 +161,7 @@ pub fn create(rwm_window: *river.WindowV1, output: ?*Output) !*Self {
+     window.link.init();
+     window.flink.init();
+     if (output) |o| {
+-        window.set_tag(o.tag);
++        window.set_tag(o.new_window_tag());
+         window.set_output(o, false);
+     }
+     try window.unhandled_events.append(ctx.gpa, .init);

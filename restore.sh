@@ -70,7 +70,7 @@ stage_system() {
 stage_dotfiles() {
     local pkgs
     log "Directories (pre-created so that stow links files, not whole directories)"
-    mkdir -p ~/.config/dms ~/.config/niri/dms ~/.config/systemd/user ~/.config/xdg-desktop-portal ~/.local/bin ~/Pictures/Wallpapers ~/Pictures/screenshots
+    mkdir -p ~/.config/kwm ~/.config/kwim ~/.config/kitty ~/.config/luciole ~/.config/xdg-desktop-portal ~/.local/bin ~/Pictures/Wallpapers ~/Pictures/screenshots ~/Documents
     pkgs=$(stow_packages)
     log "Stow (dry run)"
     stow -d "$repo" -t "$HOME" -n -v $pkgs
@@ -78,11 +78,23 @@ stage_dotfiles() {
     stow -d "$repo" -t "$HOME" $pkgs
 }
 
+# Clone at a fixed commit on a local branch "spiros". $1 url, $2 folder, $3 commit, $4 optional patch
+build_checkout() {
+    [ -d "$2" ] && { echo "$2 exists: keeping its code"; return; }
+    git clone "$1" "$2"
+    git -C "$2" switch -c spiros "$3"
+    if [ -n "${4:-}" ]; then
+        git -C "$2" apply --index "$4"
+        git -C "$2" commit -q -m "Add scratchpad tags"
+    fi
+}
+
 stage_desktop() {
-    log "User units for niri and DMS"
-    dms systemd enable --compositor niri
-    systemctl --user daemon-reload
-    systemctl --user add-wants niri.service swayidle.service
+    log "kwm and kwim: clone and build (tested commits)"
+    build_checkout https://github.com/kewuaa/kwm ~/src/kwm 45a687a "$repo/kwm-scratchpad.patch"
+    (cd ~/src/kwm && zig build -Doptimize=ReleaseSafe -Dkwim=false)
+    build_checkout https://github.com/kewuaa/kwim ~/src/kwim a802d2d
+    (cd ~/src/kwim && zig build -Doptimize=ReleaseSafe)
 }
 
 stage_firefox() {

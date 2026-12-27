@@ -2,7 +2,7 @@
 
 Κατάσταση: proposed. Τα βήματα 1 έως 3 και το restore.sh δοκιμάστηκαν σε VM
 (2026-12-12, με το dwl), όχι όμως ως ενιαία διαδικασία από αυτό το έγγραφο.
-Το στάδιο desktop (niri, DMS) δεν έχει δοκιμαστεί σε VM.
+Το στάδιο desktop (kwm, kwim) δεν έχει δοκιμαστεί σε VM.
 
 Έχε τον οδηγό ανοιχτό σε άλλη συσκευή. Έχε πρόχειρο τον κωδικό του restic
 (το αντίγραφο εκτός SSD) και τον εξωτερικό WD με το repo.
@@ -87,7 +87,8 @@
 
 Στάδια: packages (pacman.conf, αναβάθμιση, pkglist.txt), system (αρχεία του
 system/, fstab του /mnt/data αν υπάρχει ο δίσκος, υπηρεσίες), dotfiles (Stow),
-desktop (υπηρεσίες χρήστη για DMS και swayidle). Αν το pacman ρωτήσει για provider, για την RX 570 το
+desktop (clone και build για kwm και kwim, θέλει δίκτυο). Αν αποτύχει, μη συνεχίσεις
+στο shell: το .zprofile ξεκινά το kwm. Αν το pacman ρωτήσει για provider, για την RX 570 το
 lib32-vulkan-radeon. Αν το stow αναφέρει conflict, μετονόμασε το υπάρχον αρχείο
 και ξανατρέξε το στάδιο dotfiles. Το σχέδιο των σταδίων: ./restore.sh χωρίς
 ορίσματα τυπώνει τη λίστα τους.
@@ -102,15 +103,14 @@ lib32-vulkan-radeon. Αν το stow αναφέρει conflict, μετονόμα�
 ανοίγει μόνο για ανάγνωση και δεν αντικαθίσταται κανένα υπάρχον αρχείο. Φέρνει
 όλο το home εκτός από τις εξαιρέσεις του restic-backup, το /mnt/data/archive και το
 /mnt/data/Software/Linux/Arch_Setup (ο δίσκος data πρέπει να είναι mounted).
-Το ~/dotfiles παραλείπεται, γιατί έχει ήδη γίνει clone.
+Τα ~/dotfiles, ~/src/kwm και ~/src/kwim παραλείπονται, γιατί έχουν ήδη γίνει clone.
 
 ## 7. Shell και Firefox
 
     ./restore.sh shell
     reboot
 
-Μετά το login στο tty1 ξεκινά το niri. Αν δεν έχει wallpaper, όρισε ένα από το DMS
-(Super+Y). Άνοιξε τον Firefox μία φορά, κλείσε τον
+Μετά το login στο tty1 ξεκινά το river με το kwm. Άνοιξε τον Firefox μία φορά, κλείσε τον
 (δημιουργεί το προφίλ), και μετά:
 
     cd ~/dotfiles && ./restore.sh firefox
@@ -122,8 +122,8 @@ lib32-vulkan-radeon. Αν το stow αναφέρει conflict, μετονόμα�
     systemctl --user --failed
     swapon --show
     wpctl status
-    systemctl --user is-active niri dms swayidle
-    groups                    # χωρίς input
+    pgrep -ax "river|kwm|mako|swaybg|swayidle"
+    wlr-randr                 # DP-1 στα 143.85 Hz
     sudo ss -tulpn
 
 Το check-drift πρέπει να λέει "No drift". Τα AUR πακέτα που λείπουν εμφανίζονται
@@ -131,8 +131,8 @@ lib32-vulkan-radeon. Αν το stow αναφέρει conflict, μετονόμα�
 
 Με το χέρι: bar, αλλαγή us/gr, πλήκτρα σε ελληνικό layout, ήχος, Fn πλήκτρα,
 screenshot, άνοιγμα αρχείου από τον Firefox (Luciole), σβήσιμο οθόνης στα 10 λεπτά.
-Η οθόνη είναι DP-1 (niri/.config/niri/dms/outputs.kdl). Αν αλλάξει το όνομα (niri msg
-outputs), όρισέ την ξανά από τις ρυθμίσεις του DMS.
+Η οθόνη είναι DP-1. Αν αλλάξει το όνομα (wlr-randr), διόρθωσέ το στο
+kwm/.config/kwm/config.zon (wlr-randr και swayidle).
 Το VRR μένει κλειστό λόγω glitch.
 
 ## 9. AUR

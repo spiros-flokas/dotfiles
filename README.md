@@ -1,6 +1,6 @@
 # dotfiles
 
-Arch Linux στον z77 με niri και DMS. Επαναφορά σε καθαρό δίσκο: RESTORE.md.
+Arch Linux στον z77 με river και kwm. Επαναφορά σε καθαρό δίσκο: RESTORE.md.
 
 ## Περιεχόμενα
 - Stow packages: όλοι οι φάκελοι εκτός από system, state και firefox. Το user.js του
@@ -9,23 +9,33 @@ Arch Linux στον z77 με niri και DMS. Επαναφορά σε καθαρ
 - aurlist.txt: πακέτα από το AUR (alias: foreignlist)
 - system/: αντίγραφα ρυθμίσεων του /etc και του /boot (όχι stow package)
 - state/: ενεργές υπηρεσίες, για το check-drift.sh
+- kwm-scratchpad.patch: οι αλλαγές μας στο kwm
 
-## niri και DMS
-Το .zprofile ανοίγει το niri στο tty1. Το niri.service ξεκινά το DMS και το swayidle.
+## river και kwm
+Το .zprofile ανοίγει το river στο tty1 μέσω του start-kwm. Το river είναι ο compositor
+(extra), το kwm αποφασίζει για παράθυρα, πλήκτρα και bar. Όλα τα παρακάτω στο πακέτο kwm:
 
-- niri/.config/niri/custom.kdl: οι δικές μας ρυθμίσεις και τα δικά μας πλήκτρα.
-  Φορτώνεται μετά τα πλήκτρα του DMS, άρα υπερισχύει.
-- niri/.config/niri/dms/: αρχεία του DMS, δεν αλλάζουν με το χέρι.
-- niri/.local/bin/niri-scratch: Spotify και qalc ως scratchpads.
-- niri/.local/bin/dms-random-wall: τυχαίο wallpaper, τρέχει από το .zprofile πριν το niri.
-- niri/.config/systemd/user/swayidle.service: σβήνει οθόνη και RGB στα 10 λεπτά.
+- .config/kwm/config.zon: πλήκτρα, εμφάνιση, κανόνες παραθύρων, τι ξεκινά στην αρχή.
+  Super+Shift+R το φορτώνει ξανά.
+- .config/kwim/config.zon: ποντίκι flat και επανάληψη πλήκτρων.
+- .local/bin/start-kwm: εκκίνηση, layouts us,gr. Log στο ~/kwm.log.
+- .local/bin/kwm-status: το κείμενο στα δεξιά του bar.
 
-Μετά από dms setup: ξαναγράφει το config.kdl και το kitty.conf, και βάζει τον
-χρήστη στην ομάδα input (κάθε πρόγραμμα διαβάζει τότε το πληκτρολόγιο).
+kwm και kwim χτίζονται από πηγή στο ~/src, branch spiros. Το kwm-scratchpad.patch είναι
+οι δικές μας αλλαγές στο kwm: tags πάνω από το 9 για scratchpads (Spotify, qalc, notes).
+Το pacman -Syu δεν τα ενημερώνει. Αν το kwm δεν ξεκινά, δες για βιβλιοθήκη που λείπει:
 
-    git diff                         # τι άλλαξε
-    git restore niri kitty           # επαναφορά, σβήνει και αλλαγές χωρίς commit
-    sudo gpasswd -d $USER input      # ισχύει μετά από reboot
+    ldd ~/src/kwm/zig-out/bin/kwm | grep 'not found'
+    cd ~/src/kwm && cp zig-out/bin/kwm zig-out/bin/kwm.old
+    zig build -Doptimize=ReleaseSafe -Dkwim=false
+
+Αν το build σπάει με νέο zig: git fetch, git rebase origin/master και ξανά build. Μετά
+ενημέρωση του commit στο restore.sh και του patch:
+
+    git diff origin/master spiros > ~/dotfiles/kwm-scratchpad.patch
+
+Χρώματα παντού Tokyo Night Moon: bar, kitty (theme.conf), Luciole (colors.toml).
+Το προηγούμενο desktop (niri με DMS) είναι στο tag niri-dms.
 
 ## AUR
 Χωρίς helper: το pacman -Syu δεν τα ενημερώνει. Για καθένα, στο ~/aur/<πακέτο>:
