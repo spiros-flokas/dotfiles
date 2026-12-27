@@ -11,7 +11,7 @@ index cf2fc8d..bd78dfb 100644
      toggle_floating,
      toggle_sticky,
 diff --git a/src/kwm/output.zig b/src/kwm/output.zig
-index 4a10eb2..10696fe 100644
+index 4a10eb2..0603993 100644
 --- a/src/kwm/output.zig
 +++ b/src/kwm/output.zig
 @@ -259,6 +259,38 @@ pub fn set_tag(self: *Self, tag: u32) void {
@@ -53,6 +53,15 @@ index 4a10eb2..10696fe 100644
  pub fn switch_to_previous_tag(self: *Self) void {
      const prev_main_tag = self.prev_main_tag;
  
+@@ -372,7 +404,7 @@ pub fn manage(self: *Self) void {
+ 
+         self.workspaces_need_full_sync = true;
+     }
+-    if (self.workspaces_need_full_sync) {
++    if (self.workspaces_need_full_sync and self.rwm_workspace_group != null) {
+         self.full_sync_workspaces();
+         // This will make the loop below resynchronize the states of each workspace.
+         self.server_tag = ~self.tag;
 diff --git a/src/kwm/seat.zig b/src/kwm/seat.zig
 index dabc2f1..71317e8 100644
 --- a/src/kwm/seat.zig

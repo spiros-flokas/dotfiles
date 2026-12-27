@@ -52,7 +52,7 @@
         // set null to disable tags part
         .tags = .{
             // tags show on bar
-            .tags = .{ "1", "2", "3", "4", "5", "6", "7", "8", "9" },
+            .tags = .{ "1", "2", "3", "4", "5 󰛳", "6", "7", "8", "9" },
 
             // click callback
             // each part supports left/right/middle/side/extra/forward/back/task
@@ -1234,6 +1234,7 @@
         .{ .app_id = .{ .str = "xdg-desktop-portal-gtk" }, .floating = true },
         .{ .app_id = .{ .str = "dev.noctalia.luciole-chooser" }, .floating = true },
         .{ .app_id = .{ .str = "[Ss]potify", .regex = true }, .tag = 0b1000000000, .floating = true, .dimension = .{ .width = 1344, .height = 860 } },
+        .{ .title = .{ .str = "^Cisco Packet Tracer", .regex = true }, .tag = 0b10000 },
         .{ .app_id = .{ .str = "calc" }, .tag = 0b10000000000, .floating = true, .dimension = .{ .width = 640, .height = 420 } },
         .{ .app_id = .{ .str = "notes" }, .tag = 0b100000000000, .floating = true, .dimension = .{ .width = 800, .height = 700 } },
         .{ .app_id = .{ .str = "kitty" }, .is_terminal = true, .scroller_mfact = 0.8 },
