@@ -1,0 +1,23 @@
+{
+  "layer": "top",
+  "height": 24,
+  "spacing": 0,
+  "modules-left": ["mango/workspaces", "mango/layout", "mango/keymode", "mango/window"],
+  "modules-right": ["custom/status"],
+  "mango/workspaces": {
+    "format": "{icon}",
+    "format-icons": { "5": "\uf0e8" },
+    "on-click": "activate",
+    "on-click-right": "toggle"
+  },
+  "mango/layout": { "format": "{}" },
+  "mango/keymode": { "format": "{}", "format-default": "" },
+  "mango/window": { "format": "{title}", "max-length": 90 },
+  // Spotify, CPU, RAM, volume, clock
+  "custom/status": {
+    "exec": "~/.local/bin/bar-status",
+    "escape": true,
+    "restart-interval": 5,
+    "tooltip": false
+  }
+}

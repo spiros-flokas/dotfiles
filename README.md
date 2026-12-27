@@ -1,6 +1,6 @@
 # dotfiles
 
-Arch Linux στον z77 με river και kwm. Επαναφορά σε καθαρό δίσκο: RESTORE.md.
+Arch Linux στον z77 με mango. Επαναφορά σε καθαρό δίσκο: RESTORE.md.
 
 ## Περιεχόμενα
 - Stow packages: όλοι οι φάκελοι εκτός από system, state και firefox. Το user.js του
@@ -9,33 +9,32 @@ Arch Linux στον z77 με river και kwm. Επαναφορά σε καθα�
 - aurlist.txt: πακέτα από το AUR (alias: foreignlist)
 - system/: αντίγραφα ρυθμίσεων του /etc και του /boot (όχι stow package)
 - state/: ενεργές υπηρεσίες, για το check-drift.sh
-- kwm-scratchpad.patch: οι αλλαγές μας στο kwm
 
-## river και kwm
-Το .zprofile ανοίγει το river στο tty1 μέσω του start-kwm. Το river είναι ο compositor
-(extra), το kwm αποφασίζει για παράθυρα, πλήκτρα και bar. Όλα τα παρακάτω στο πακέτο kwm:
+## mango
+Το .zprofile ανοίγει το mango στο tty1 μέσω του start-mango. Από το extra: mangowm, waybar.
+Στο πακέτο mango:
 
-- .config/kwm/config.zon: πλήκτρα, εμφάνιση, κανόνες παραθύρων, τι ξεκινά στην αρχή.
-  Super+Shift+R το φορτώνει ξανά.
-- .config/kwim/config.zon: ποντίκι flat και επανάληψη πλήκτρων.
-- .local/bin/start-kwm: εκκίνηση, layouts us,gr. Log στο ~/kwm.log.
-- .local/bin/kwm-status: το κείμενο στα δεξιά του bar.
+- .config/mango/config.conf: πλήκτρα, εμφάνιση, κανόνες παραθύρων. Εφαρμόζεται μόλις σωθεί.
+  Έλεγχος: `mango -c ~/.config/mango/config.conf -p`. Το αρχικό: /etc/mango/config.conf.
+- .config/mango/autostart.sh: τι ξεκινά στο login (mako, waybar, swayidle, wallpaper).
+- .config/waybar: το bar. Το δεξί μέρος το γράφει το .local/bin/bar-status.
+- .local/bin/start-mango: εκκίνηση. Log στο ~/mango.log, το προηγούμενο στο ~/mango.log.old.
 
-kwm και kwim χτίζονται από πηγή στο ~/src, branch spiros. Το kwm-scratchpad.patch είναι
-οι δικές μας αλλαγές στο kwm: tags πάνω από το 9 για scratchpads (Spotify, qalc, notes).
-Το pacman -Syu δεν τα ενημερώνει. Αν το kwm δεν ξεκινά, δες για βιβλιοθήκη που λείπει:
+Portals (επιλογή αρχείων με Luciole, Inhibit=none): πακέτο portal.
+Χρώματα παντού Tokyo Night Moon: mango, waybar, kitty, Luciole, fuzzel, mako.
+Παλιότερα desktop στα git tags: river-kwm, niri-dms.
 
-    ldd ~/src/kwm/zig-out/bin/kwm | grep 'not found'
-    cd ~/src/kwm && cp zig-out/bin/kwm zig-out/bin/kwm.old
-    zig build -Doptimize=ReleaseSafe -Dkwim=false
-
-Αν το build σπάει με νέο zig: git fetch, git rebase origin/master και ξανά build. Μετά
-ενημέρωση του commit στο restore.sh και του patch:
-
-    git diff origin/master spiros > ~/dotfiles/kwm-scratchpad.patch
-
-Χρώματα παντού Tokyo Night Moon: bar, kitty (theme.conf), Luciole (colors.toml).
-Το προηγούμενο desktop (niri με DMS) είναι στο tag niri-dms.
+### Πλήκτρα (Super, εκτός όπου γράφει αλλιώς)
+- Shift+Enter kitty, P fuzzel, E Luciole, Q κλείσιμο, B bar on/off
+- Fn+F1 Spotify, αριθμομηχανή qalc, N σημειώσεις, Print στιγμιότυπο περιοχής
+- J/K εστίαση, Shift+J/K μετακίνηση στη σειρά, Enter κύριο παράθυρο, H/L πλάτος κύριου
+- T tile, D deck, U κύριο στο κέντρο, M monocle, G grid, S scroller, W dwindle, Space κυκλικά
+- 1-9 tag, Shift+1-9 στέλνει το παράθυρο, ` προηγούμενο tag, ροδέλα tags με παράθυρα
+- \ αιωρούμενο, A μεγιστοποίηση, Shift+F πλήρης οθόνη, O πάντα μπροστά, Ctrl+S σε όλα τα tags
+- Shift+βέλη μετακίνηση, Ctrl+βέλη μέγεθος, I κρύβει, Z δείχνει, Shift+I επαναφέρει
+- Tab επισκόπηση, Alt+Tab (χωρίς Super) εναλλαγή παραθύρων
+- X πλάτος στο scroller, Alt+0 κενά on/off
+- Shift+R reload, Shift+Q έξοδος, Shift+Escape όλα τα πλήκτρα στο παράθυρο (ξανά για έξοδο)
 
 ## AUR
 Χωρίς helper: το pacman -Syu δεν τα ενημερώνει. Για καθένα, στο ~/aur/<πακέτο>:

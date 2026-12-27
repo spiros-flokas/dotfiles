@@ -1,9 +1,0 @@
-[Unit]
-Description=Turn off monitor and RGB when idle
-PartOf=graphical-session.target
-After=graphical-session.target
-Requisite=graphical-session.target
-
-[Service]
-ExecStart=/usr/bin/swayidle -w timeout 600 'niri msg action power-off-monitors; openrgb -p screen_off' resume 'niri msg action power-on-monitors; openrgb -p active'
-Restart=on-failure

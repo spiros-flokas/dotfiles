@@ -1,0 +1,22 @@
+/* Tokyo Night Moon */
+* {
+  font-family: "JetBrains Mono", "Symbols Nerd Font Mono";
+  font-size: 11pt;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+}
+window#waybar { background: rgba(27, 29, 43, 0.82); color: #828bb8; }
+#workspaces button {
+  padding: 0 7px;
+  color: #828bb8;
+  background: transparent;
+  border-top: 2px solid transparent;
+}
+#workspaces button:not(.empty) { border-top-color: #828bb8; }
+#workspaces button.active { background: #c8d3f5; color: #444a73; }
+#workspaces button.urgent { background: #ff757f; color: #222436; }
+#layout, #keymode, #window, #custom-status { padding: 0 8px; }
+#keymode { background: #ffc777; color: #222436; }

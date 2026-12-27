@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Restore the post-install layer of this system from the dotfiles repo.
 # Run as the normal user (not root) after the base install and first login.
-#   ./restore.sh <stage>...      stages: packages system dotfiles desktop firefox shell
+#   ./restore.sh <stage>...      stages: packages system dotfiles firefox shell
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 repo=$PWD
@@ -70,31 +70,12 @@ stage_system() {
 stage_dotfiles() {
     local pkgs
     log "Directories (pre-created so that stow links files, not whole directories)"
-    mkdir -p ~/.config/kwm ~/.config/kwim ~/.config/kitty ~/.config/luciole ~/.config/xdg-desktop-portal ~/.local/bin ~/Pictures/Wallpapers ~/Pictures/screenshots ~/Documents
+    mkdir -p ~/.config/mango ~/.config/waybar ~/.config/fuzzel ~/.config/mako ~/.config/kitty ~/.config/luciole ~/.config/xdg-desktop-portal ~/.local/bin ~/Pictures/Wallpapers ~/Pictures/screenshots ~/Documents
     pkgs=$(stow_packages)
     log "Stow (dry run)"
     stow -d "$repo" -t "$HOME" -n -v $pkgs
     log "Stow"
     stow -d "$repo" -t "$HOME" $pkgs
-}
-
-# Clone at a fixed commit on a local branch "spiros". $1 url, $2 folder, $3 commit, $4 optional patch
-build_checkout() {
-    [ -d "$2" ] && { echo "$2 exists: keeping its code"; return; }
-    git clone "$1" "$2"
-    git -C "$2" switch -c spiros "$3"
-    if [ -n "${4:-}" ]; then
-        git -C "$2" apply --index "$4"
-        git -C "$2" commit -q -m "Add scratchpad tags"
-    fi
-}
-
-stage_desktop() {
-    log "kwm and kwim: clone and build (tested commits)"
-    build_checkout https://github.com/kewuaa/kwm ~/src/kwm 45a687a "$repo/kwm-scratchpad.patch"
-    (cd ~/src/kwm && zig build -Doptimize=ReleaseSafe -Dkwim=false)
-    build_checkout https://github.com/kewuaa/kwim ~/src/kwim a802d2d
-    (cd ~/src/kwim && zig build -Doptimize=ReleaseSafe)
 }
 
 stage_firefox() {
@@ -116,7 +97,7 @@ stage_shell() {
     echo "Done. Reboot, then log in on tty1."
 }
 
-[ $# -gt 0 ] || { echo "usage: $0 <stage>... (stages: packages system dotfiles desktop firefox shell)" >&2; exit 2; }
+[ $# -gt 0 ] || { echo "usage: $0 <stage>... (stages: packages system dotfiles firefox shell)" >&2; exit 2; }
 for s in "$@"; do
     declare -F "stage_$s" >/dev/null || { echo "unknown stage: $s" >&2; exit 2; }
     "stage_$s"

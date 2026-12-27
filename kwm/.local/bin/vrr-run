@@ -1,9 +1,0 @@
-#!/bin/sh
-# Run a game with VRR on, turn it off when the game ends.
-# Steam launch options: ~/.local/bin/vrr-run <command> %command%
-out=DP-1
-vrr() { wlr-randr --output "$out" --adaptive-sync "$1"; }
-trap 'vrr disabled' EXIT
-trap 'exit 130' INT TERM HUP
-vrr enabled
-"$@"

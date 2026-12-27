@@ -1,4 +1,4 @@
-# Tokyo Night Moon, same as the kwm bar, kitty, Luciole and fuzzel
+# Tokyo Night Moon, same as the bar, kitty, Luciole and fuzzel
 font=JetBrains Mono 11
 background-color=#222436
 text-color=#c8d3f5
@@ -9,8 +9,6 @@ border-radius=0
 width=360
 height=160
 margin=12
-# The kwm bar does not reserve space for notifications
-outer-margin=24,0,0,0
 padding=12
 max-icon-size=48
 default-timeout=5000

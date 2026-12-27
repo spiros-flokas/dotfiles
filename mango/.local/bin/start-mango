@@ -1,0 +1,6 @@
+#!/bin/sh
+# Start mango from a tty.
+export XCURSOR_THEME=Adwaita XCURSOR_SIZE=24
+# keep the log of the previous session
+[ -f "$HOME/mango.log" ] && mv "$HOME/mango.log" "$HOME/mango.log.old"
+exec mango 2>"$HOME/mango.log"

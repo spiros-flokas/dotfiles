@@ -1,6 +1,6 @@
 #!/bin/bash
-# Status line for the kwm bar: Spotify track, CPU, RAM, volume, date and time.
-# start-kwm pipes it to kwm (.status = .stdin in config.zon).
+# Status line for waybar: Spotify track, CPU, RAM, volume, date and time.
+# waybar runs it (custom/status).
 max=50                          # max characters for "artist - title"
 icon_play=$'\uf1bc'             # Nerd Font: spotify
 icon_pause=$'\uf04c'            # Nerd Font: pause
@@ -23,7 +23,7 @@ update_track() {
     Paused)  icon=$icon_pause ;;
     *)       track=; return ;;
   esac
-  text=${text//^/}               # "^#" starts a color code in the kwm bar
+
   (( ${#text} > max )) && text="${text:0:max-1}…"
   track="$icon $text | "
 }
