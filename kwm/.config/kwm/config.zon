@@ -10,7 +10,6 @@
     .working_directory = .home,
 
     .startup_cmds = .{
-        .{ "wlr-randr", "--output", "DP-1", "--mode", "1920x1080@143.850Hz" },
         .{ "sh", "-c", "exec ~/src/kwim/zig-out/bin/kwim" },
         .{ "mako" },
         .{ "playerctld", "daemon" },
