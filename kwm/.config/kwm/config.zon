@@ -320,7 +320,7 @@
             .{ .layout = 0, .keysym = "XF86Tools", .modifiers = .{}, .event = .{ .click = .{ .pressed = .{ .toggle_scratch = .{ .mask = 0b1000000000, .argv = .{ "sh", "-c", "exec flock -n \"$XDG_RUNTIME_DIR/scratch-spotify\" spotify-launcher" } } } } } },
             .{ .layout = 0, .keysym = "XF86Calculator", .modifiers = .{}, .event = .{ .click = .{ .pressed = .{ .toggle_scratch = .{ .mask = 0b10000000000, .argv = .{ "sh", "-c", "exec flock -n \"$XDG_RUNTIME_DIR/scratch-calc\" kitty --class calc qalc" } } } } } },
 
-            .{ .layout = 0, .keysym = "n", .modifiers = .{ .mod4 = true }, .event = .{ .click = .{ .pressed = .{ .toggle_scratch = .{ .mask = 0b100000000000, .argv = .{ "sh", "-c", "exec flock -n \"$XDG_RUNTIME_DIR/scratch-notes\" kitty --class notes micro -autosave 5 ~/Documents/notes.md" } } } } } },
+            .{ .layout = 0, .keysym = "n", .modifiers = .{ .mod4 = true }, .event = .{ .click = .{ .pressed = .{ .toggle_scratch = .{ .mask = 0b100000000000, .argv = .{ "sh", "-c", "exec flock -n \"$XDG_RUNTIME_DIR/scratch-notes\" kitty --class notes micro -colorscheme simple -autosave 5 ~/Documents/notes.md" } } } } } },
 
             // apps and media
             .{ .layout = 0, .keysym = "XF86Explorer", .modifiers = .{}, .event = .{ .click = .{ .pressed = .{ .spawn = .{ .argv = .{ "luciole" } } } } } },
